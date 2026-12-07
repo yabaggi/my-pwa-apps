@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a22">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<title>Ayah Finder</title>
+<style>
+:root{
+  --bg:#0f2a22; --bg2:#173b30; --card:#1d4538; --gold:#e3c27a; --text:#f1efe6; --muted:#9db8ac; --danger:#e5645a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg));
+  color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  display:flex;flex-direction:column;align-items:center;
+  padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 16px);
+}
+.hidden{display:none !important}
+header{width:100%;max-width:520px;text-align:center;padding:22px 0 6px}
+h1{margin:0;font-size:1.25rem;font-weight:600;letter-spacing:.04em;color:var(--gold)}
+header p{margin:4px 0 0;font-size:.85rem;color:var(--muted)}
+main{flex:1;width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;gap:18px;padding-top:18px}
+
+.mic-wrap{position:relative;margin-top:10px;display:grid;place-items:center;width:190px;height:190px}
+.mic-wrap::before,.mic-wrap::after{
+  content:"";position:absolute;inset:18px;border-radius:50%;border:2px solid var(--gold);opacity:0;
+}
+.rec .mic-wrap::before{animation:pulse 1.6s ease-out infinite}
+.rec .mic-wrap::after{animation:pulse 1.6s ease-out .8s infinite}
+@keyframes pulse{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.55);opacity:0}}
+#mic{
+  width:128px;height:128px;border-radius:50%;border:0;cursor:pointer;z-index:1;
+  background:linear-gradient(145deg,#f0d28f,#c79d4a);color:#1b2a1f;
+  box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 2px 4px rgba(255,255,255,.4);
+  display:grid;place-items:center;transition:transform .15s,background .2s;
+}
+#mic:active{transform:scale(.95)}
+#mic svg{width:52px;height:52px;fill:currentColor}
+.rec #mic{background:linear-gradient(145deg,#ef8077,var(--danger));color:#fff}
+.busy #mic{opacity:.6;pointer-events:none}
+
+#status{min-height:1.4em;font-size:.95rem;color:var(--muted);text-align:center}
+#heard{
+  direction:rtl;font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;font-size:1.25rem;
+  color:var(--text);text-align:center;min-height:1.6em;padding:0 8px;
+}
+
+.card{
+  width:100%;background:var(--card);border-radius:20px;padding:18px;
+  box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(227,194,122,.15);
+}
+.ref{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.ref b{font-size:1.15rem;color:var(--gold)}
+.ref span{font-size:.8rem;color:var(--muted)}
+
+#ayahText{
+  direction:rtl;text-align:right;
+  font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;
+  font-size:1.6rem;line-height:2.1;margin:6px 0 12px;
+}
+.tafsir-body{
+  direction:rtl;text-align:right;
+  font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;
+  font-size:1.15rem;line-height:2;max-height:55vh;overflow:auto;padding-left:6px;
+}
+.tafsir-body, .tafsir-body *{direction:rtl;text-align:right}
+.tafsir-body p{margin:0 0 .8em}
+.tafsir-body .arabic{color:var(--gold)}
+#tafsirCard .ref{direction:rtl}
+
+audio{width:100%;height:44px;border-radius:12px;color-scheme:dark}
+.row{display:flex;gap:8px;margin-top:12px}
+.row button,.chip{
+  flex:1;background:rgba(255,255,255,.07);color:var(--text);border:1px solid rgba(255,255,255,.1);
+  border-radius:12px;padding:11px 8px;font-size:.9rem;cursor:pointer
+}
+.row button:active,.chip:active{background:rgba(255,255,255,.15)}
+
+#alts{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+.chip{flex:0 0 auto;padding:8px 12px;font-size:.85rem}
+.chip small{color:var(--muted);margin-left:6px}
+.label{width:100%;font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+
+.manual{display:flex;gap:8px;width:100%}
+.manual input{
+  flex:1;direction:rtl;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12);color:var(--text);
+  border-radius:12px;padding:11px 14px;font-size:1rem;font-family:inherit;min-width:0
+}
+.manual button{background:var(--gold);color:#1b2a1f;border:0;border-radius:12px;padding:0 18px;font-weight:600;cursor:pointer}
+
+details.card summary{cursor:pointer;color:var(--gold);font-weight:600;list-style:none;direction:rtl;text-align:right}
+details.card summary::-webkit-details-marker{display:none}
+#mufInput{
+  width:100%;direction:rtl;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12);
+  color:var(--text);border-radius:12px;padding:11px 14px;font-size:1rem;font-family:inherit;margin:12px 0;
+}
+#mufList{max-height:50vh;overflow:auto;display:flex;flex-direction:column;gap:10px;direction:rtl;text-align:right}
+.muf{padding:10px 12px;background:rgba(255,255,255,.05);border-radius:12px}
+.muf b{font-size:1.25rem;color:var(--gold);font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif}
+.muf small{color:var(--muted);margin-right:8px}
+.muf p{margin:6px 0 4px;line-height:1.9;font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;font-size:1.05rem}
+.muf .preview{color:var(--text)}
+.muf .full p{margin:0 0 .7em}
+.muf button{
+  background:rgba(255,255,255,.07);color:var(--gold);border:1px solid rgba(255,255,255,.1);
+  border-radius:10px;padding:6px 12px;font-size:.85rem;cursor:pointer;margin-top:4px
+}
+.ayah-link{color:var(--gold);cursor:pointer;border-bottom:1px dotted var(--gold);padding:2px 0}
+.ayah-link:active{background:rgba(227,194,122,.2)}
+
+.settings{width:100%;display:flex;flex-direction:column;gap:10px}
+.toggle{display:flex;justify-content:space-between;align-items:center;font-size:.92rem;padding:4px 2px}
+.toggle input[type=checkbox]{appearance:none;width:46px;height:26px;border-radius:13px;background:#35574a;position:relative;transition:.2s;cursor:pointer;flex:none}
+.toggle input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.toggle input[type=checkbox]:checked{background:var(--gold)}
+.toggle input[type=checkbox]:checked::after{transform:translateX(20px)}
+.toggle select{background:#0f2a22;color:var(--text);border:1px solid #35574a;border-radius:8px;padding:6px 8px;font-size:.9rem}
+footer{font-size:.72rem;color:var(--muted);padding-top:10px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>AYAH FINDER</h1>
+  <p>Recite part of an ayah, hear the full ayah</p>
+</header>
+
+<main id="app">
+  <div class="mic-wrap"><button id="mic" aria-label="Record">
+    <svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+  </button></div>
+  <div id="status">Loading Quran text…</div>
+  <div id="heard"></div>
+
+  <div class="card hidden" id="result">
+    <div class="ref"><b id="refTitle"></b><span id="refScore"></span></div>
+    <div id="ayahText" dir="rtl" lang="ar"></div>
+    <audio id="player" controls preload="auto"></audio>
+    <div class="row">
+      <button id="prev">◀ Previous</button>
+      <button id="replay">↻ Replay</button>
+      <button id="next">Next ▶</button>
+    </div>
+  </div>
+
+  <form class="manual" id="manual">
+    <input id="typed" placeholder="أو اكتب جزءًا من الآية" autocomplete="off">
+    <button type="submit">Find</button>
+  </form>
+
+  <div id="altsWrap" class="hidden" style="width:100%">
+    <div class="label" style="margin-bottom:8px">Other possible matches</div>
+    <div id="alts"></div>
+  </div>
+
+  <div class="card hidden" id="tafsirCard">
+    <div class="ref"><b id="tafsirTitle">التفسير</b><span id="tafsirRef"></span></div>
+    <div id="tafsirBody" class="tafsir-body" dir="rtl" lang="ar"></div>
+  </div>
+
+  <details class="card" id="mufCard">
+    <summary>مفردات القرآن · الراغب الأصفهاني</summary>
+    <input id="mufInput" placeholder="ابحث عن كلمة…" autocomplete="off">
+    <div id="mufList"></div>
+  </details>
+
+  <div class="card settings">
+    <label class="toggle">Keep playing next ayahs <input type="checkbox" id="optNext"></label>
+    <label class="toggle">Show ayah text <input type="checkbox" id="optText"></label>
+    <label class="toggle">Show recognised text <input type="checkbox" id="optHeard"></label>
+    <label class="toggle">Show tafsir <input type="checkbox" id="optTafsir"></label>
+    <label class="toggle">Tafsir book
+      <select id="optBook">
+        <option value="alsadi">السعدي</option>
+        <option value="ibnashur">ابن عاشور</option>
+      </select>
+    </label>
+    <label class="toggle">Speech engine
+      <select id="optEngine">
+        <option value="auto">Auto</option>
+        <option value="whisper">Local Whisper</option>
+        <option value="browser">Browser (online)</option>
+      </select>
+    </label>
+    <label class="toggle">Max recording
+      <select id="optMax">
+        <option value="5">5 s</option>
+        <option value="8">8 s</option>
+        <option value="12">12 s</option>
+        <option value="15">15 s</option>
+      </select>
+    </label>
+  </div>
+</main>
+<footer id="modeInfo">Detecting…</footer>
+
+<script>
+window.addEventListener('error', e => {
+  const s = document.getElementById('status');
+  if (s) s.textContent = 'JS error: ' + e.message + ' (line ' + e.lineno + ')';
+});
+
+const $ = id => document.getElementById(id);
+const app = $('app');
+const pad = n => String(n).padStart(3, '0');
+
+/* ---------- Configuration ---------- */
+const RECITER = 'Alafasy_64kbps';   // any folder name from https://everyayah.com/data/recitations.js
+const AUDIO_BASE = 'https://everyayah.com/data';
+const QURAN_URL = 'https://api.alquran.cloud/v1/quran/quran-simple-clean';
+const TAFSIR_BASES = [
+  'https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir',
+  'https://raw.githubusercontent.com/spa5k/tafsir_api/main/tafsir'
+];
+const TAFSIR = {   // slugs from the tafsir_api edition list
+  alsadi:   { slug: 'ar-tafseer-al-saddi',          name: 'السعدي' },
+  ibnashur: { slug: 'ar-tafseer-tahrir-al-tanwir',  name: 'ابن عاشور (التحرير والتنوير)' }
+};
+
+let Q = [];          // [surah, ayah, text]
+let normText = [], skels = [], starts = [];
+let cur = -1;        // index of current ayah in Q
+
+function setStatus(t) { $('status').textContent = t; }
+
+/* ---------- Local server detection (Termux "node server.js") ---------- */
+let LOCAL = false, API = '';      // API = address prefix of the Node server ('' = same origin)
+const NODE_PORT = 3000;
+async function pingServer(base) {
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 1500);
+    const r = await fetch(base + 'ping', { signal: ctl.signal, cache: 'no-store' });
+    clearTimeout(t);
+    if (!r.ok) return false;
+    const j = await r.json();
+    return !!j && j.app === 'ayah-finder';
+  } catch (e) { return false; }
+}
+async function detectLocal() {
+  if (await pingServer('')) { API = ''; return true; }                 // page is served by the Node server itself
+  if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {   // page is served by another local server
+    for (const host of ['localhost', '127.0.0.1']) {
+      const base = `http://${host}:${NODE_PORT}/`;
+      if (await pingServer(base)) { API = base; return true; }
+    }
+  }
+  return false;
+}
+async function fetchFirstJSON(urls) {
+  for (const u of urls) {
+    try { const r = await fetch(u); if (r.ok) return await r.json(); } catch (e) {}
+  }
+  throw new Error('not found');
+}
+function updateMode() {
+  $('optEngine').querySelector('option[value="whisper"]').disabled = !LOCAL;
+  $('modeInfo').textContent = LOCAL
+    ? 'Local server connected · local Whisper, audio and tafsir (online fallback)'
+    : 'Online mode · audio from EveryAyah · Quran text from alquran.cloud';
+}
+const LOCAL_TAFSIR = { alsadi: 'tafsir/alsadi', ibnashur: 'tafsir/ibnashur' };
+
+/* ---------- Arabic normalisation + matching ---------- */
+const norm = s => s
+  .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+  .replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+  .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+  .replace(/[^\u0621-\u064A ]/g, ' ').replace(/\s+/g, ' ').trim();
+
+const skel = s => norm(s).replace(/ /g, '')
+  .replace(/[اء]/g, '')
+  .replace(/[صث]/g, 'س').replace(/[ذظ]/g, 'ز')
+  .replace(/ط/g, 'ت').replace(/ض/g, 'د');
+
+function editMatch(q, t) {
+  const m = q.length;
+  let prev = new Int16Array(m + 1), cu = new Int16Array(m + 1);
+  for (let i = 0; i <= m; i++) prev[i] = i;
+  let best = prev[m];
+  for (let j = 0; j < t.length; j++) {
+    const c = t[j]; cu[0] = 0;
+    for (let i = 1; i <= m; i++) {
+      const sub = prev[i - 1] + (q[i - 1] === c ? 0 : 1);
+      const del = prev[i] + 1, ins = cu[i - 1] + 1;
+      cu[i] = sub < del ? (sub < ins ? sub : ins) : (del < ins ? del : ins);
+    }
+    if (cu[m] < best) best = cu[m];
+    [prev, cu] = [cu, prev];
+  }
+  return best;
+}
+
+function editAnchored(q, t, from) {
+  const m = q.length;
+  let prev = new Int16Array(m + 1), cu = new Int16Array(m + 1);
+  for (let i = 0; i <= m; i++) prev[i] = i;
+  let best = prev[m];
+  const end = Math.min(t.length, from + m + 3);
+  for (let j = from; j < end; j++) {
+    const c = t[j]; cu[0] = j - from + 1;
+    for (let i = 1; i <= m; i++) {
+      const sub = prev[i - 1] + (q[i - 1] === c ? 0 : 1);
+      const del = prev[i] + 1, ins = cu[i - 1] + 1;
+      cu[i] = sub < del ? (sub < ins ? sub : ins) : (del < ins ? del : ins);
+    }
+    if (cu[m] < best) best = cu[m];
+    [prev, cu] = [cu, prev];
+  }
+  return best;
+}
+
+function search(query, top = 4) {
+  const q = skel(query);
+  if (q.length < 2) return [];
+  const scored = [];
+  for (let i = 0; i < Q.length; i++) {
+    let dA = Infinity;
+    for (const st of starts[i]) {
+      const d = editAnchored(q, skels[i], st);
+      if (d < dA) dA = d;
+    }
+    const dS = editMatch(q, skels[i]);
+    const score = Math.max(1 - dA / q.length, 1 - dS / q.length - 0.15) - skels[i].length / 1e5;
+    scored.push({ i, score });
+  }
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, top);
+}
+
+/* ---------- Load Quran text (online, cached by the service worker) ---------- */
+async function loadQuran() {
+  try {
+    let list = null;
+    try {   // local file first (Termux server), otherwise the online API
+      const lr = await fetch('quran.json');
+      if (lr.ok) { const d = await lr.json(); if (Array.isArray(d) && d.length > 6000) list = d; }
+    } catch (e) {}
+    if (!list) {
+      const r = await fetch(QURAN_URL);
+      if (!r.ok) throw new Error(r.status);
+      const surahs = (await r.json()).data.surahs;
+      list = [];
+      for (const s of surahs) for (const a of s.ayahs) {
+        let t = a.text;
+        if (a.numberInSurah === 1 && s.number !== 1) t = t.replace(/^بسم الله الرحمن الرحيم\s*/, '');
+        list.push([s.number, a.numberInSurah, t]);
+      }
+    }
+    Q = list;
+    normText = Q.map(x => norm(x[2]));
+    skels = Q.map(x => skel(x[2]));
+    starts = Q.map(x => {
+      let off = 0;
+      return norm(x[2]).split(' ').map(w => { const o = off; off += skel(w).length; return o; });
+    });
+    setStatus('Tap the mic and recite');
+  } catch (e) {
+    setStatus('Could not load the Quran text – check your connection and reload');
+  }
+}
+
+/* ---------- Tafsir (online) ---------- */
+let tcKey = '', tcData = null;   // only the current surah is kept when a whole-surah file is needed
+
+function clean(html) {
+  const d = new DOMParser().parseFromString(html, 'text/html');
+  d.querySelectorAll('script,style,iframe,object,embed,link').forEach(n => n.remove());
+  d.querySelectorAll('*').forEach(n => [...n.attributes].forEach(at => {
+    if (/^on/i.test(at.name)) n.removeAttribute(at.name);
+  }));
+  return d.body.innerHTML;
+}
+
+async function fetchJSON(path) {
+  for (const base of TAFSIR_BASES) {
+    try {
+      const r = await fetch(base + '/' + path);
+      if (r.ok) return await r.json();
+    } catch (e) {}
+  }
+  throw new Error('unavailable');
+}
+
+let lcKey = '', lcData = null;   // local surah file kept in memory
+async function tafsirText(book, s, a) {
+  if (LOCAL) {
+    try {
+      const key = book + s;
+      if (lcKey !== key) {
+        const r = await fetch(`${API}${LOCAL_TAFSIR[book]}/surah_${pad(s)}.json`);
+        if (!r.ok) throw new Error(r.status);
+        lcData = await r.json(); lcKey = key;
+      }
+      return lcData[`${s}:${a}`] || '';
+    } catch (e) { lcKey = ''; /* fall through to online */ }
+  }
+  const slug = TAFSIR[book].slug;
+  try {   // small per-ayah file first
+    const d = await fetchJSON(`${slug}/${s}/${a}.json`);
+    const t = d.text ?? (d.ayahs && d.ayahs[0] && d.ayahs[0].text);
+    if (typeof t === 'string') return t;
+  } catch (e) {}
+  const key = book + s;   // fallback: the whole surah file
+  if (tcKey !== key) {
+    const d = await fetchJSON(`${slug}/${s}.json`);
+    const arr = Array.isArray(d) ? d : (d.ayahs || []);
+    tcData = {};
+    for (const it of arr) tcData[it.ayah] = (it.text || '').trim();
+    tcKey = key;
+  }
+  return tcData[a] || '';
+}
+
+async function showTafsir(s, a) {
+  if (!$('optTafsir').checked) return;
+  const book = $('optBook').value, body = $('tafsirBody');
+  $('tafsirTitle').textContent = 'التفسير · ' + TAFSIR[book].name;
+  $('tafsirRef').textContent = `${s}:${a}`;
+  body.textContent = 'Loading…';
+  try {
+    const t = await tafsirText(book, s, a);
+    if (cur < 0 || Q[cur][0] !== s || Q[cur][1] !== a) return;   // user moved on
+    if (!t) body.textContent = 'لا يوجد تفسير لهذه الآية';
+    else if (/^\s*</.test(t)) body.innerHTML = clean(t);
+    else { body.textContent = ''; const p = document.createElement('p'); p.textContent = t; body.appendChild(p); }
+    body.scrollTop = 0;
+  } catch (e) {
+    body.textContent = 'Tafsir unavailable – check your connection';
+  }
+}
+
+/* ---------- Playback ---------- */
+const player = $('player');
+function play(i, score) {
+  cur = i;
+  const [s, a, text] = Q[i];
+  $('refTitle').textContent = `Surah ${s} · Ayah ${a}`;
+  $('refScore').textContent = score != null ? Math.round(Math.min(1, Math.max(0, score)) * 100) + '% match' : '';
+  $('ayahText').textContent = text;
+  $('result').classList.remove('hidden');
+  applyText();
+  showTafsir(s, a);
+  const online = `${AUDIO_BASE}/${RECITER}/${pad(s)}${pad(a)}.mp3`;
+  player.dataset.fb = LOCAL ? online : '';
+  player.src = LOCAL ? `${API}audio/${pad(s)}/${pad(s)}${pad(a)}.mp3` : online;
+  player.play().catch(() => {});
+  if ('mediaSession' in navigator)
+    navigator.mediaSession.metadata = new MediaMetadata({ title: `Surah ${s} · Ayah ${a}` });
+}
+player.addEventListener('ended', () => {
+  if ($('optNext').checked && cur + 1 < Q.length) play(cur + 1);
+});
+player.addEventListener('error', () => {
+  const fb = player.dataset.fb;
+  if (fb) { player.dataset.fb = ''; player.src = fb; player.play().catch(() => {}); }
+});
+$('replay').onclick = () => { player.currentTime = 0; player.play(); };
+$('next').onclick = () => cur + 1 < Q.length && play(cur + 1);
+$('prev').onclick = () => cur > 0 && play(cur - 1);
+
+// input: one string, or several recognition alternatives (the best-matching one wins)
+function showMatches(input) {
+  const texts = (Array.isArray(input) ? input : [input]).filter(Boolean);
+  $('heard').textContent = texts[0] || '';
+  if (!Q.length) { setStatus('Quran text not loaded – check your connection and reload'); return; }
+  let res = [];
+  for (const t of texts) {
+    const r = search(t);
+    if (r.length && (!res.length || r[0].score > res[0].score)) res = r;
+  }
+  if (!res.length) { setStatus('No match found – try again'); return; }
+  play(res[0].i, res[0].score);
+  setStatus('Playing best match');
+  const alts = $('alts'); alts.innerHTML = '';
+  res.slice(1).forEach(r => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.innerHTML = `${Q[r.i][0]}:${Q[r.i][1]}<small>${Math.round(Math.max(0, r.score) * 100)}%</small>`;
+    b.onclick = () => play(r.i, r.score);
+    alts.appendChild(b);
+  });
+  $('altsWrap').classList.toggle('hidden', res.length < 2);
+}
+
+/* ---------- Speech recognition: local Whisper (server) or browser Web Speech ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog = null, rec = null, stream = null, chunks = [];
+let listening = false, activeEngine = null, maxTimer, countdown;
+
+function pickEngine() {
+  const e = $('optEngine').value;
+  if (e === 'browser') return 'browser';
+  return LOCAL ? 'whisper' : 'browser';     // 'auto' and 'whisper' both need the local server
+}
+function startCountdown() {
+  const secs = +$('optMax').value, t0 = performance.now();
+  maxTimer = setTimeout(stopRec, secs * 1000);
+  const tick = () => setStatus(`Listening… ${Math.max(0, Math.ceil(secs - (performance.now() - t0) / 1000))}s left (tap to stop early)`);
+  tick();
+  countdown = setInterval(tick, 250);
+}
+function endCountdown() { clearTimeout(maxTimer); clearInterval(countdown); }
+
+function startRec() { pickEngine() === 'whisper' ? startWhisper() : startBrowser(); }
+function stopRec() {
+  if (activeEngine === 'whisper') { if (rec && rec.state === 'recording') rec.stop(); }
+  else if (activeEngine === 'browser') { if (recog && listening) recog.stop(); }
+}
+$('mic').onclick = () => listening ? stopRec() : startRec();
+
+/* --- local Whisper via the Node server --- */
+async function startWhisper() {
+  try {
+    stream = stream || await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) { setStatus('Microphone permission denied'); return; }
+  chunks = [];
+  rec = new MediaRecorder(stream);
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = async () => {
+    endCountdown(); listening = false;
+    app.classList.remove('rec'); app.classList.add('busy');
+    setStatus('Recognising…');
+    try {
+      const blob = new Blob(chunks, { type: rec.mimeType });
+      const r = await fetch(API + 'transcribe', { method: 'POST', body: blob });
+      const j = await r.json();
+      if (j.error) throw new Error(j.error);
+      showMatches(j.text);
+    } catch (e) {
+      setStatus('Recognition failed: ' + e.message + (SR ? ' – you can switch the speech engine to Browser' : ''));
+    }
+    app.classList.remove('busy');
+  };
+  activeEngine = 'whisper';
+  rec.start();
+  listening = true;
+  app.classList.add('rec');
+  $('heard').textContent = '';
+  player.pause();
+  startCountdown();
+}
+
+/* --- browser Web Speech API (online) --- */
+function startBrowser() {
+  if (!SR) {
+    setStatus('Speech recognition needs Chrome, Edge or Safari – or type below');
+    return;
+  }
+  recog = new SR();
+  recog.lang = 'ar-SA';
+  recog.interimResults = true;
+  recog.maxAlternatives = 3;
+  recog.continuous = false;
+
+  let finalAlts = null, lastText = '', err = null;
+
+  recog.onresult = e => {
+    const res = e.results[e.results.length - 1];
+    lastText = res[0].transcript;
+    $('heard').textContent = lastText;
+    if (res.isFinal) finalAlts = Array.from(res).map(x => x.transcript);
+  };
+  recog.onerror = e => {
+    err = e.error;
+    endCountdown();
+    setStatus({
+      'not-allowed': 'Microphone permission denied',
+      'service-not-allowed': 'Speech service not allowed in this browser',
+      'no-speech': 'No speech heard – try again',
+      'network': 'Speech recognition needs an internet connection',
+      'audio-capture': 'No microphone found'
+    }[e.error] || 'Recognition error: ' + e.error);
+  };
+  recog.onend = () => {
+    endCountdown();
+    app.classList.remove('rec'); listening = false;
+    const alts = finalAlts || (lastText ? [lastText] : []);
+    if (alts.length) showMatches(alts);
+    else if (!err) setStatus('Nothing heard – try again');
+  };
+
+  try { recog.start(); } catch (e) { setStatus('Could not start the microphone'); return; }
+  activeEngine = 'browser';
+  listening = true;
+  app.classList.add('rec');
+  $('heard').textContent = '';
+  player.pause();
+  startCountdown();
+}
+
+/* ---------- Mufradat (words.json is the only local data file) ---------- */
+let MUF = null;
+const AYAH_RE = /[\uFD3E\uFD3F]([^\uFD3E\uFD3F]*)[\uFD3E\uFD3F]/g;
+
+function mufBody(w) {
+  const ls = (w.fullinfo || w.info || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const k = ls.findIndex(l => l.includes('للقراءة'));
+  let body = k >= 0 ? ls.slice(k + 1) : ls;
+  if (body.length && norm(body[0]) === norm(w.word)) body = body.slice(1);
+  return body;
+}
+
+async function loadMuf() {
+  if (MUF) return;
+  try {
+    const data = await fetchFirstJSON(['words.json', API + 'mufradat/words.json']);
+    MUF = data.map(w => {
+      const body = mufBody(w);
+      return { ...w, body, n: norm(w.word), ni: norm(body.join(' ')) };
+    });
+  } catch (e) {
+    MUF = [];
+    $('mufList').textContent = 'words.json not found or invalid';
+  }
+}
+
+function fillBody(box, body) {
+  body.forEach(line => {
+    const p = document.createElement('p');
+    let last = 0;
+    for (const m of line.matchAll(AYAH_RE)) {
+      if (m.index > last) p.append(line.slice(last, m.index));
+      const s = document.createElement('span');
+      s.className = 'ayah-link';
+      s.textContent = m[0];
+      const text = m[1].trim();
+      s.onclick = () => {
+        showMatches(text);
+        $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      p.append(s);
+      last = m.index + m[0].length;
+    }
+    if (last < line.length) p.append(line.slice(last));
+    box.appendChild(p);
+  });
+}
+
+function renderMuf(list) {
+  const box = $('mufList'); box.innerHTML = '';
+  if (!list.length) { box.textContent = 'لا توجد نتائج'; return; }
+  list.forEach(w => {
+    const d = document.createElement('div'); d.className = 'muf';
+    const b = document.createElement('b'); b.textContent = w.word;
+    const s = document.createElement('small'); s.textContent = w.letter;
+    const prev = document.createElement('p'); prev.className = 'preview';
+    prev.textContent = w.info || (w.body[0] || '').slice(0, 170);
+    const full = document.createElement('div'); full.className = 'full hidden';
+    const btn = document.createElement('button'); btn.type = 'button';
+    btn.textContent = 'عرض التفاصيل ▾';
+    btn.onclick = () => {
+      if (!full.childElementCount) fillBody(full, w.body);
+      const open = !full.classList.toggle('hidden');
+      prev.classList.toggle('hidden', open);
+      btn.textContent = open ? 'إخفاء ▴' : 'عرض التفاصيل ▾';
+    };
+    d.append(b, s, prev, full);
+    if (w.body.length) d.append(btn);
+    box.appendChild(d);
+  });
+}
+
+function searchMuf() {
+  const q = norm($('mufInput').value);
+  if (!q) { $('mufList').innerHTML = ''; return; }
+  const rank = w => w.n === q ? 0 : w.n.startsWith(q) ? 1 : w.n.includes(q) ? 2 : w.ni.includes(q) ? 3 : 9;
+  renderMuf(MUF.map(w => [rank(w), w]).filter(x => x[0] < 9)
+    .sort((a, b) => a[0] - b[0]).slice(0, 40).map(x => x[1]));
+}
+
+$('mufCard').addEventListener('toggle', async () => {
+  if ($('mufCard').open) { await loadMuf(); $('mufInput').focus(); }
+});
+$('mufInput').addEventListener('input', async () => { await loadMuf(); searchMuf(); });
+
+/* ---------- Settings: defaults on every start, changes last only for this session ---------- */
+function applyText() {
+  $('ayahText').classList.toggle('hidden', !$('optText').checked);
+  $('heard').classList.toggle('hidden', !$('optHeard').checked);
+  $('tafsirCard').classList.toggle('hidden', !$('optTafsir').checked || cur < 0);
+}
+
+const DEFAULTS = { optNext: false, optText: true, optHeard: false, optTafsir: true };
+Object.entries(DEFAULTS).forEach(([id, v]) => {
+  const el = $(id);
+  el.checked = v;
+  el.onchange = applyText;
+});
+$('optTafsir').addEventListener('change', () => { if (cur >= 0) showTafsir(Q[cur][0], Q[cur][1]); });
+$('optMax').value = '5';
+$('optEngine').value = 'auto';
+$('optBook').value = 'ibnashur';
+$('optBook').onchange = () => { if (cur >= 0) showTafsir(Q[cur][0], Q[cur][1]); };
+applyText();
+
+$('manual').onsubmit = e => {
+  e.preventDefault();
+  const v = $('typed').value.trim();
+  if (v) showMatches(v);
+};
+
+(async () => { LOCAL = await detectLocal(); updateMode(); await loadQuran(); })();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

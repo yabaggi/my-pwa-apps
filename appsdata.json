@@ -14,6 +14,32 @@
   },
 
     {
+    "href": "merge/",
+    "category": "Others",
+    "category-ar": "",
+    "keywords": "Nn",
+    "keywords-ar": "",
+    "icon": "🧱",
+    "name": "Image merge",
+    "name-ar": "image merge",
+    "description": "Image merege app",
+    "description-ar": "image merge",
+    "badges": []
+  },
+    {
+    "href": "ayahfinder/",
+    "category": "Others",
+    "category-ar": "",
+    "keywords": "Nn",
+    "keywords-ar": "",
+    "icon": "🗝️",
+    "name": "Ayah finder",
+    "name-ar": "كأس العالم 2026",
+    "description": "Ayah finder",
+    "description-ar": "البحث بالصوت او بالحروف عن الآيات وعرضها وقراءتها وتفسيرها",
+    "badges": []
+  },
+    {
     "href": "cup26app/",
     "category": "Others",
     "category-ar": "",
@@ -26,9 +52,6 @@
     "description-ar": "World Cup Explorer",
     "badges": []
   },
-  
-  
-  
     {
     "href": "mwasalatapp/",
     "category": "Others",

@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merge &amp; Caption</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=Bebas+Neue&family=Playfair+Display:ital@0;1&family=Oswald:wght@400;500;600&family=Caveat:wght@600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    box-sizing:border-box;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+
+    --bg:#F1EEE7;
+    --panel:#FFFFFF;
+    --panel-2:#F7F5EF;
+    --border:#DCD6C7;
+    --text:#211E18;
+    --text-dim:#6E6858;
+    --accent:#C4602A;
+    --accent-ink:#FFFFFF;
+    --danger:#B5442E;
+    --shadow: 0 1px 0 rgba(33,30,24,0.04);
+  }
+  html{ scroll-padding-top:env(safe-area-inset-top,0px); }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#15130F;
+      --panel:#1D1A15;
+      --panel-2:#26221B;
+      --border:#39332A;
+      --text:#F1ECE0;
+      --text-dim:#9A9285;
+      --accent:#E8A33D;
+      --accent-ink:#15130F;
+      --danger:#E07F63;
+      --shadow: 0 1px 0 rgba(0,0,0,0.3);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#15130F;
+    --panel:#1D1A15;
+    --panel-2:#26221B;
+    --border:#39332A;
+    --text:#F1ECE0;
+    --text-dim:#9A9285;
+    --accent:#E8A33D;
+    --accent-ink:#15130F;
+    --danger:#E07F63;
+    --shadow: 0 1px 0 rgba(0,0,0,0.3);
+  }
+
+  *{ box-sizing:inherit; -webkit-tap-highlight-color:transparent; }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    min-height:100%;
+  }
+  h1,h2,.display{
+    font-family:'Fraunces',Georgia,serif;
+  }
+
+  ::selection{ background:var(--accent); color:var(--accent-ink); }
+
+  .app{
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+  }
+
+  .topbar{
+    padding:16px 20px calc(14px + env(safe-area-inset-top,0px)) 20px;
+    padding-top:calc(16px + env(safe-area-inset-top,0px));
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    background:var(--panel);
+  }
+  .topbar h1{
+    font-size:22px;
+    font-weight:600;
+    font-style:italic;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  .topbar p{
+    margin:2px 0 0;
+    font-size:13px;
+    color:var(--text-dim);
+  }
+
+  .layout{
+    flex:1;
+    display:grid;
+    grid-template-columns:1fr;
+    grid-template-rows:auto auto;
+  }
+  @media (min-width:900px){
+    .layout{
+      grid-template-columns:360px 1fr;
+      grid-template-rows:1fr;
+    }
+  }
+
+  .panel{
+    background:var(--panel);
+    border-bottom:1px solid var(--border);
+    padding:18px 18px 100px;
+    overflow-y:auto;
+  }
+  @media (min-width:900px){
+    .panel{
+      border-bottom:none;
+      border-right:1px solid var(--border);
+      max-height:calc(100vh - 66px);
+      padding-bottom:24px;
+    }
+  }
+
+  .block{
+    margin-bottom:26px;
+  }
+  .block h2{
+    font-size:15px;
+    font-weight:600;
+    font-style:italic;
+    margin:0 0 12px;
+    padding-bottom:8px;
+    border-bottom:1px solid var(--border);
+  }
+
+  .field{ margin-bottom:12px; }
+  .field:last-child{ margin-bottom:0; }
+  .field label{
+    display:block;
+    font-size:12px;
+    color:var(--text-dim);
+    margin-bottom:5px;
+  }
+  .row{ display:flex; gap:8px; align-items:center; }
+  .row-between{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+
+  select, input[type="text"], textarea{
+    width:100%;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    border-radius:8px;
+    padding:8px 10px;
+    font-family:inherit;
+    font-size:13.5px;
+  }
+  textarea{ resize:vertical; min-height:52px; line-height:1.4; }
+  select:focus, input:focus, textarea:focus, button:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:1px;
+  }
+
+  input[type="range"]{
+    width:100%;
+    accent-color:var(--accent);
+  }
+  input[type="color"]{
+    -webkit-appearance:none;
+    appearance:none;
+    width:34px;
+    height:28px;
+    padding:0;
+    border:1px solid var(--border);
+    border-radius:6px;
+    background:none;
+    cursor:pointer;
+    flex:none;
+  }
+  input[type="color"]::-webkit-color-swatch-wrapper{ padding:2px; }
+  input[type="color"]::-webkit-color-swatch{ border-radius:4px; border:none; }
+
+  .readout{ font-size:12px; color:var(--text-dim); font-variant-numeric:tabular-nums; }
+
+  .seg{
+    display:flex;
+    border:1px solid var(--border);
+    border-radius:9px;
+    overflow:hidden;
+    background:var(--panel-2);
+  }
+  .seg button{
+    flex:1;
+    border:none;
+    background:transparent;
+    color:var(--text-dim);
+    padding:9px 6px;
+    font-size:13px;
+    font-family:inherit;
+    cursor:pointer;
+  }
+  .seg button.active{
+    background:var(--accent);
+    color:var(--accent-ink);
+    font-weight:600;
+  }
+
+  button{ cursor:pointer; }
+
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    border:1px solid var(--border);
+    background:var(--panel-2);
+    color:var(--text);
+    padding:9px 14px;
+    border-radius:9px;
+    font-size:13.5px;
+    font-family:inherit;
+    font-weight:500;
+  }
+  .btn:hover{ border-color:var(--text-dim); }
+  .btn-primary{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:var(--accent-ink);
+    font-weight:600;
+  }
+  .btn-block{ width:100%; }
+  .btn-ghost{
+    background:none;
+    border:1px dashed var(--border);
+    color:var(--text-dim);
+  }
+  .icon-btn{
+    border:1px solid var(--border);
+    background:var(--panel-2);
+    color:var(--text);
+    width:26px;
+    height:26px;
+    border-radius:6px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-size:13px;
+    line-height:1;
+    padding:0;
+  }
+  .icon-btn:disabled{ opacity:0.35; cursor:default; }
+
+  .upload-drop{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    text-align:center;
+    border:1.5px dashed var(--border);
+    border-radius:10px;
+    padding:22px 12px;
+    color:var(--text-dim);
+    font-size:13px;
+    cursor:pointer;
+    transition:border-color .15s, color .15s;
+  }
+  .upload-drop strong{ color:var(--text); font-size:14px; font-weight:600; }
+  .upload-drop.drag{ border-color:var(--accent); color:var(--accent); }
+
+  .thumb-list{
+    list-style:none;
+    margin:12px 0 0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .thumb-item{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:6px;
+  }
+  .thumb-item img{
+    width:38px;
+    height:38px;
+    object-fit:cover;
+    border-radius:5px;
+    flex:none;
+    background:var(--border);
+  }
+  .thumb-item .name{
+    flex:1;
+    min-width:0;
+    font-size:12px;
+    color:var(--text-dim);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .thumb-item .controls{ display:flex; gap:4px; flex:none; }
+
+  .hint{ font-size:11.5px; color:var(--text-dim); margin-top:6px; }
+
+  .caption-card{
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:12px;
+    margin-bottom:10px;
+    background:var(--panel-2);
+  }
+  .caption-card .row-between{ margin-bottom:10px; }
+  .caption-card .tag{
+    font-size:11px;
+    text-transform:lowercase;
+    color:var(--text-dim);
+    font-family:'JetBrains Mono',monospace;
+  }
+  .caption-card .remove{
+    border:none;
+    background:none;
+    color:var(--danger);
+    font-size:12px;
+    font-family:inherit;
+    padding:2px 4px;
+  }
+  .two-col{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .checkline{ display:flex; align-items:center; gap:7px; font-size:12.5px; color:var(--text-dim); }
+  .checkline input{ accent-color:var(--accent); }
+
+  .stage{
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+  }
+  .canvas-wrap{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px 16px;
+    min-height:280px;
+    position:relative;
+    background:
+      linear-gradient(45deg, var(--panel-2) 25%, transparent 25%) 0 0/16px 16px,
+      linear-gradient(-45deg, var(--panel-2) 25%, transparent 25%) 0 0/16px 16px,
+      linear-gradient(45deg, transparent 75%, var(--panel-2) 75%) 0 0/16px 16px,
+      linear-gradient(-45deg, transparent 75%, var(--panel-2) 75%) 0 0/16px 16px,
+      var(--bg);
+    background-color: var(--bg);
+  }
+  #previewCanvas{
+    max-width:100%;
+    max-height:70vh;
+    border-radius:4px;
+    box-shadow:0 6px 24px rgba(0,0,0,0.18);
+    display:none;
+  }
+  .empty-state{
+    text-align:center;
+    color:var(--text-dim);
+    max-width:280px;
+    font-size:14px;
+    line-height:1.5;
+  }
+  .empty-state span{ font-size:34px; display:block; margin-bottom:8px; }
+
+  .stage-actions{
+    border-top:1px solid var(--border);
+    padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));
+    display:flex;
+    gap:10px;
+    align-items:center;
+    background:var(--panel);
+    flex-wrap:wrap;
+  }
+  .stage-actions .dims{
+    font-size:12px;
+    color:var(--text-dim);
+    font-variant-numeric:tabular-nums;
+    margin-right:auto;
+  }
+  .stage-actions select{ width:auto; }
+  .status-msg{
+    font-size:12px;
+    color:var(--accent);
+    padding:0 16px 10px;
+    background:var(--panel);
+    margin-top:-4px;
+  }
+
+  @media (max-width:899px){
+    #previewCanvas{ max-height:50vh; }
+  }
+</style>
+    <meta name="theme-color" content="#2196f3">
+    <link rel="manifest" href="/merge/manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="/merge/icons/icon-192x192.png">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div>
+      <h1>Merge &amp; Caption</h1>
+      <p>Stack up to six photos and letter them however you like</p>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="panel">
+
+      <section class="block">
+        <h2>Images</h2>
+        <label class="upload-drop" id="dropZone" for="fileInput">
+          <strong>Add photos</strong>
+          <span id="uploadCount">0 of 6 added — tap or drop files</span>
+        </label>
+        <input type="file" id="fileInput" accept="image/*" multiple hidden>
+        <ul class="thumb-list" id="thumbList"></ul>
+      </section>
+
+      <section class="block">
+        <h2>Layout</h2>
+        <div class="field">
+          <label>Merge direction</label>
+          <div class="seg" id="directionSeg">
+            <button data-dir="vertical" class="active">↓ Vertical</button>
+            <button data-dir="horizontal">→ Horizontal</button>
+            <button data-dir="grid">▦ Grid</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="row-between">
+            <label for="targetSize" id="targetSizeLabel" style="margin:0">Common width</label>
+            <span class="readout" id="targetSizeReadout">720px</span>
+          </div>
+          <input type="range" id="targetSize" min="240" max="1600" step="10" value="720">
+        </div>
+        <div class="field" id="gridField" style="display:none;">
+          <div class="two-col">
+            <div>
+              <label for="gridCols">Columns</label>
+              <select id="gridCols">
+                <option value="1">1</option>
+                <option value="2" selected>2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+              </select>
+            </div>
+            <div>
+              <label for="gridFit">Cell fit</label>
+              <select id="gridFit">
+                <option value="cover">Crop to fill</option>
+                <option value="contain">Fit inside</option>
+              </select>
+            </div>
+          </div>
+          <p class="hint" id="gridReadout"></p>
+        </div>
+        <div class="field">
+          <div class="row-between">
+            <label for="gap" style="margin:0">Gap between photos</label>
+            <span class="readout" id="gapReadout">12px</span>
+          </div>
+          <input type="range" id="gap" min="0" max="80" step="1" value="12">
+        </div>
+        <div class="field">
+          <label for="bgColor">Background &amp; gap colour</label>
+          <div class="row">
+            <input type="color" id="bgColor" value="#f1eee7">
+            <span class="hint" style="margin:0">Fills gaps and any empty caption bands</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>Captions</h2>
+        <button class="btn btn-block btn-ghost" id="addCaptionBtn">+ Add a caption</button>
+        <div id="captionsList" style="margin-top:12px;"></div>
+        <div class="field" id="bandThicknessField" style="display:none;">
+          <div class="row-between">
+            <label for="bandThickness" style="margin:0">Caption band size</label>
+            <span class="readout" id="bandThicknessReadout">90px</span>
+          </div>
+          <input type="range" id="bandThickness" min="40" max="260" step="5" value="90">
+          <p class="hint">Applies to captions placed top, bottom, left or right</p>
+        </div>
+      </section>
+
+    </aside>
+
+    <main class="stage">
+      <div class="canvas-wrap">
+        <canvas id="previewCanvas"></canvas>
+        <div class="empty-state" id="emptyState">
+          <span>🖼️</span>
+          Add up to six photos on the left to start building your merged image.
+        </div>
+      </div>
+      <div class="stage-actions">
+        <span class="dims" id="dimsReadout"></span>
+        <select id="formatSelect">
+          <option value="image/png">PNG</option>
+          <option value="image/jpeg">JPEG</option>
+        </select>
+        <button class="btn btn-primary" id="downloadBtn" disabled>Download image</button>
+      </div>
+      <div class="status-msg" id="statusMsg" hidden></div>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- state ----------
+  const state = {
+    images: [],       // {id, img, name, url}
+    direction: "vertical",
+    targetSize: 720,
+    gap: 12,
+    bgColor: "#f1eee7",
+    bandThickness: 90,
+    captions: [],
+    gridCols: 2,
+    gridFit: "cover"
+  };
+  const MAX_IMAGES = 6;
+  let idCounter = 1;
+  const nextId = () => "id" + (idCounter++);
+
+  const FONTS = ["Inter","Fraunces","Playfair Display","Bebas Neue","Oswald","Caveat","JetBrains Mono","Georgia","Arial"];
+
+  const ANCHORS = [
+    ["top-left","Top left"], ["top-center","Top center"], ["top-right","Top right"],
+    ["middle-left","Middle left"], ["center","Center"], ["middle-right","Middle right"],
+    ["bottom-left","Bottom left"], ["bottom-center","Bottom center"], ["bottom-right","Bottom right"]
+  ];
+
+  // ---------- dom refs ----------
+  const fileInput = document.getElementById("fileInput");
+  const dropZone = document.getElementById("dropZone");
+  const uploadCount = document.getElementById("uploadCount");
+  const thumbList = document.getElementById("thumbList");
+  const directionSeg = document.getElementById("directionSeg");
+  const targetSizeInput = document.getElementById("targetSize");
+  const targetSizeReadout = document.getElementById("targetSizeReadout");
+  const targetSizeLabel = document.getElementById("targetSizeLabel");
+  const gridField = document.getElementById("gridField");
+  const gridColsSelect = document.getElementById("gridCols");
+  const gridFitSelect = document.getElementById("gridFit");
+  const gridReadout = document.getElementById("gridReadout");
+  const gapInput = document.getElementById("gap");
+  const gapReadout = document.getElementById("gapReadout");
+  const bgColorInput = document.getElementById("bgColor");
+  const bandThicknessField = document.getElementById("bandThicknessField");
+  const bandThicknessInput = document.getElementById("bandThickness");
+  const bandThicknessReadout = document.getElementById("bandThicknessReadout");
+  const addCaptionBtn = document.getElementById("addCaptionBtn");
+  const captionsList = document.getElementById("captionsList");
+  const canvas = document.getElementById("previewCanvas");
+  const ctx = canvas.getContext("2d");
+  const emptyState = document.getElementById("emptyState");
+  const dimsReadout = document.getElementById("dimsReadout");
+  const formatSelect = document.getElementById("formatSelect");
+  const downloadBtn = document.getElementById("downloadBtn");
+  const statusMsg = document.getElementById("statusMsg");
+
+  let downloadsCap = null;
+  window.claude && window.claude.use && window.claude.use("downloads").then(c => { downloadsCap = c; }).catch(()=>{});
+
+  function showStatus(text, ms){
+    statusMsg.textContent = text;
+    statusMsg.hidden = false;
+    if(ms){ setTimeout(()=>{ statusMsg.hidden = true; }, ms); }
+  }
+
+  // ---------- image upload ----------
+  fileInput.addEventListener("change", e => addFiles(e.target.files));
+  ["dragover","dragenter"].forEach(evt => dropZone.addEventListener(evt, e=>{
+    e.preventDefault(); dropZone.classList.add("drag");
+  }));
+  ["dragleave","dragend","drop"].forEach(evt => dropZone.addEventListener(evt, e=>{
+    dropZone.classList.remove("drag");
+  }));
+  dropZone.addEventListener("drop", e=>{
+    e.preventDefault();
+    if(e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files);
+  });
+
+  function addFiles(fileList){
+    const files = Array.from(fileList || []).filter(f => f.type.startsWith("image/"));
+    const room = MAX_IMAGES - state.images.length;
+    if(room <= 0){
+      showStatus("You already have 6 photos — remove one to add another.", 3000);
+      fileInput.value = "";
+      return;
+    }
+    const toAdd = files.slice(0, room);
+    if(files.length > toAdd.length){
+      showStatus("Only " + room + " more photo(s) could be added (limit is 6).", 3500);
+    }
+    toAdd.forEach(file => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        state.images.push({ id: nextId(), img, name: file.name, url });
+        renderThumbs();
+        render();
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); showStatus("Couldn't read " + file.name, 3000); };
+      img.src = url;
+    });
+    fileInput.value = "";
+  }
+
+  function removeImage(id){
+    const idx = state.images.findIndex(i => i.id === id);
+    if(idx === -1) return;
+    URL.revokeObjectURL(state.images[idx].url);
+    state.images.splice(idx, 1);
+    renderThumbs();
+    render();
+  }
+  function moveImage(id, dir){
+    const idx = state.images.findIndex(i => i.id === id);
+    const swap = idx + dir;
+    if(idx === -1 || swap < 0 || swap >= state.images.length) return;
+    const tmp = state.images[idx];
+    state.images[idx] = state.images[swap];
+    state.images[swap] = tmp;
+    renderThumbs();
+    render();
+  }
+
+  function renderThumbs(){
+    uploadCount.textContent = state.images.length + " of " + MAX_IMAGES + " added" + (state.images.length < MAX_IMAGES ? " — tap or drop files" : "");
+    thumbList.innerHTML = "";
+    state.images.forEach((item, i) => {
+      const li = document.createElement("li");
+      li.className = "thumb-item";
+      const im = document.createElement("img");
+      im.src = item.url;
+      im.alt = "";
+      const name = document.createElement("span");
+      name.className = "name";
+      name.textContent = item.name;
+      const controls = document.createElement("div");
+      controls.className = "controls";
+
+      const up = iconBtn("↑", () => moveImage(item.id, -1));
+      up.disabled = i === 0;
+      const down = iconBtn("↓", () => moveImage(item.id, 1));
+      down.disabled = i === state.images.length - 1;
+      const del = iconBtn("×", () => removeImage(item.id));
+
+      controls.append(up, down, del);
+      li.append(im, name, controls);
+      thumbList.appendChild(li);
+    });
+  }
+  function iconBtn(label, onClick){
+    const b = document.createElement("button");
+    b.className = "icon-btn";
+    b.type = "button";
+    b.textContent = label;
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  // ---------- layout controls ----------
+  directionSeg.addEventListener("click", e => {
+    const btn = e.target.closest("button[data-dir]");
+    if(!btn) return;
+    state.direction = btn.dataset.dir;
+    [...directionSeg.children].forEach(b => b.classList.toggle("active", b === btn));
+    targetSizeLabel.textContent = state.direction === "vertical" ? "Common width" : (state.direction === "horizontal" ? "Common height" : "Total width");
+    gridField.style.display = state.direction === "grid" ? "block" : "none";
+    render();
+  });
+  targetSizeInput.addEventListener("input", () => {
+    state.targetSize = Number(targetSizeInput.value);
+    targetSizeReadout.textContent = state.targetSize + "px";
+    render();
+  });
+  gapInput.addEventListener("input", () => {
+    state.gap = Number(gapInput.value);
+    gapReadout.textContent = state.gap + "px";
+    render();
+  });
+  bgColorInput.addEventListener("input", () => {
+    state.bgColor = bgColorInput.value;
+    render();
+  });
+  bandThicknessInput.addEventListener("input", () => {
+    state.bandThickness = Number(bandThicknessInput.value);
+    bandThicknessReadout.textContent = state.bandThickness + "px";
+    render();
+  });
+
+  gridColsSelect.addEventListener("change", () => { state.gridCols = Number(gridColsSelect.value); render(); });
+  gridFitSelect.addEventListener("change", () => { state.gridFit = gridFitSelect.value; render(); });
+
+  // ---------- captions ----------
+  function addCaption(){
+    const cap = {
+      id: nextId(),
+      text: "Your caption here",
+      position: "over",
+      anchor: "bottom-center",
+      align: "center",
+      font: "Inter",
+      size: 32,
+      bold: true,
+      color: "#ffffff",
+      bg: true,
+      bgColor: "#000000",
+      bgOpacity: 0.45
+    };
+    state.captions.push(cap);
+    renderCaptionsList();
+    updateBandFieldVisibility();
+    render();
+  }
+  addCaptionBtn.addEventListener("click", addCaption);
+
+  function removeCaption(id){
+    state.captions = state.captions.filter(c => c.id !== id);
+    renderCaptionsList();
+    updateBandFieldVisibility();
+    render();
+  }
+
+  function updateBandFieldVisibility(){
+    const hasBand = state.captions.some(c => c.position !== "over");
+    bandThicknessField.style.display = hasBand ? "block" : "none";
+  }
+
+  function el(tag, props, children){
+    const e = document.createElement(tag);
+    if(props) Object.entries(props).forEach(([k,v]) => {
+      if(k === "class") e.className = v;
+      else if(k in e) e[k] = v;
+      else e.setAttribute(k, v);
+    });
+    (children||[]).forEach(c => e.appendChild(c));
+    return e;
+  }
+  function labeledField(labelText, inputEl){
+    return el("div",{class:"field"},[ el("label",{textContent:labelText}), inputEl ]);
+  }
+
+  function renderCaptionsList(){
+    captionsList.innerHTML = "";
+    state.captions.forEach((cap, idx) => {
+      const card = el("div",{class:"caption-card"});
+
+      const header = el("div",{class:"row-between"},[
+        el("span",{class:"tag",textContent:"caption " + (idx+1)}),
+        el("button",{class:"remove",type:"button",textContent:"Remove"})
+      ]);
+      header.querySelector("button").addEventListener("click", () => removeCaption(cap.id));
+      card.appendChild(header);
+
+      const textArea = el("textarea",{value:cap.text});
+      textArea.addEventListener("input", () => { cap.text = textArea.value; render(); });
+      card.appendChild(labeledField("Text", textArea));
+
+      const posSelect = el("select",{});
+      [["over","Over the image"],["top","Top band"],["bottom","Bottom band"],["left","Left band"],["right","Right band"]]
+        .forEach(([val,label]) => {
+          const o = el("option",{value:val,textContent:label});
+          if(val === cap.position) o.selected = true;
+          posSelect.appendChild(o);
+        });
+      posSelect.addEventListener("change", () => {
+        cap.position = posSelect.value;
+        updateBandFieldVisibility();
+        renderCaptionsList();
+        render();
+      });
+      card.appendChild(labeledField("Position", posSelect));
+
+      if(cap.position === "over"){
+        const anchorSelect = el("select",{});
+        ANCHORS.forEach(([val,label]) => {
+          const o = el("option",{value:val,textContent:label});
+          if(val === cap.anchor) o.selected = true;
+          anchorSelect.appendChild(o);
+        });
+        anchorSelect.addEventListener("change", () => { cap.anchor = anchorSelect.value; render(); });
+        card.appendChild(labeledField("Placement on image", anchorSelect));
+      }
+
+      const fontRow = el("div",{class:"two-col"});
+      const fontSelect = el("select",{});
+      FONTS.forEach(f => {
+        const o = el("option",{value:f,textContent:f});
+        if(f === cap.font) o.selected = true;
+        fontSelect.appendChild(o);
+      });
+      fontSelect.addEventListener("change", () => { cap.font = fontSelect.value; render(); });
+
+      const colorInput = el("input",{type:"color",value:cap.color});
+      colorInput.addEventListener("input", () => { cap.color = colorInput.value; render(); });
+
+      fontRow.appendChild(labeledField("Font", fontSelect));
+      fontRow.appendChild(labeledField("Text colour", colorInput));
+      card.appendChild(fontRow);
+
+      const sizeField = el("div",{class:"field"});
+      const sizeReadout = el("span",{class:"readout",textContent:cap.size + "px"});
+      sizeField.appendChild(el("div",{class:"row-between"},[
+        el("label",{textContent:"Font size",style:"margin:0"}), sizeReadout
+      ]));
+      const sizeInput = el("input",{type:"range",min:"12",max:"120",step:"1",value:String(cap.size)});
+      sizeInput.addEventListener("input", () => { cap.size = Number(sizeInput.value); sizeReadout.textContent = cap.size + "px"; render(); });
+      sizeField.appendChild(sizeInput);
+      card.appendChild(sizeField);
+
+      const boldLine = el("label",{class:"checkline"});
+      const boldCheck = el("input",{type:"checkbox",checked:cap.bold});
+      boldCheck.addEventListener("change", () => { cap.bold = boldCheck.checked; render(); });
+      boldLine.append(boldCheck, document.createTextNode("Bold"));
+      card.appendChild(boldLine);
+
+      const bgLabel = cap.position === "over" ? "Add background behind text" : "Custom band background";
+      const bgLine = el("label",{class:"checkline",style:"margin-top:8px;"});
+      const bgCheck = el("input",{type:"checkbox",checked:cap.bg});
+      bgCheck.addEventListener("change", () => { cap.bg = bgCheck.checked; renderCaptionsList(); render(); });
+      bgLine.append(bgCheck, document.createTextNode(bgLabel));
+      card.appendChild(bgLine);
+
+      if(cap.bg){
+        const bgRow = el("div",{class:"two-col",style:"margin-top:8px;"});
+        const bgColorInput2 = el("input",{type:"color",value:cap.bgColor});
+        bgColorInput2.addEventListener("input", () => { cap.bgColor = bgColorInput2.value; render(); });
+
+        const opField = el("div",{class:"field",style:"margin:0;"});
+        const opReadout = el("span",{class:"readout",textContent:Math.round(cap.bgOpacity*100)+"%"});
+        opField.appendChild(el("div",{class:"row-between"},[
+          el("label",{textContent:"Opacity",style:"margin:0"}), opReadout
+        ]));
+        const opInput = el("input",{type:"range",min:"0",max:"1",step:"0.05",value:String(cap.bgOpacity)});
+        opInput.addEventListener("input", () => { cap.bgOpacity = Number(opInput.value); opReadout.textContent = Math.round(cap.bgOpacity*100)+"%"; render(); });
+        opField.appendChild(opInput);
+
+        bgRow.appendChild(labeledField("Background colour", bgColorInput2));
+        bgRow.appendChild(opField);
+        card.appendChild(bgRow);
+      }
+
+      captionsList.appendChild(card);
+    });
+  }
+
+  // ---------- rendering ----------
+  function wrapLines(context, text, maxWidth){
+    const paragraphs = String(text || "").split(/\n/);
+    const lines = [];
+    paragraphs.forEach(p => {
+      const words = p.split(/\s+/).filter(Boolean);
+      if(words.length === 0){ lines.push(""); return; }
+      let line = words[0];
+      for(let i=1;i<words.length;i++){
+        const test = line + " " + words[i];
+        if(context.measureText(test).width > maxWidth && line){
+          lines.push(line);
+          line = words[i];
+        } else {
+          line = test;
+        }
+      }
+      lines.push(line);
+    });
+    return lines;
+  }
+
+  function setFont(context, cap){
+    const weight = cap.bold ? "700" : "400";
+    context.font = weight + " " + cap.size + "px \"" + cap.font + "\", sans-serif";
+  }
+
+  function roundRect(context, x, y, w, h, r){
+    context.beginPath();
+    context.moveTo(x+r, y);
+    context.arcTo(x+w, y, x+w, y+h, r);
+    context.arcTo(x+w, y+h, x, y+h, r);
+    context.arcTo(x, y+h, x, y, r);
+    context.arcTo(x, y, x+w, y, r);
+    context.closePath();
+  }
+
+  function drawTextBlock(context, cap, area, opts){
+    opts = opts || {};
+    const hAlign = opts.hAlign || "center";
+    const vAlign = opts.vAlign || "middle";
+    const padding = opts.padding != null ? opts.padding : 14;
+    const withBoxBg = !!opts.boxBg;
+
+    setFont(context, cap);
+    const maxWidth = Math.max(20, area.w - padding*2);
+    const lines = wrapLines(context, cap.text, maxWidth);
+    const lineHeight = cap.size * 1.28;
+    const blockHeight = lines.length * lineHeight;
+    let blockWidth = 0;
+    lines.forEach(l => { blockWidth = Math.max(blockWidth, context.measureText(l).width); });
+    blockWidth = Math.min(blockWidth, maxWidth);
+
+    let startX;
+    if(hAlign === "left") startX = area.x + padding;
+    else if(hAlign === "right") startX = area.x + area.w - padding - blockWidth;
+    else startX = area.x + area.w/2 - blockWidth/2;
+
+    let startY;
+    if(vAlign === "top") startY = area.y + padding;
+    else if(vAlign === "bottom") startY = area.y + area.h - padding - blockHeight;
+    else startY = area.y + area.h/2 - blockHeight/2;
+
+    if(withBoxBg && cap.bg && lines.some(l => l.length)){
+      const boxPad = 10;
+      context.save();
+      context.fillStyle = hexToRgba(cap.bgColor, cap.bgOpacity);
+      roundRect(context, startX - boxPad, startY - boxPad, blockWidth + boxPad*2, blockHeight + boxPad*2, 6);
+      context.fill();
+      context.restore();
+    }
+
+    context.save();
+    context.fillStyle = cap.color;
+    context.textBaseline = "top";
+    lines.forEach((line, i) => {
+      const w = context.measureText(line).width;
+      let lx = startX;
+      if(hAlign === "center") lx = startX + (blockWidth - w)/2;
+      else if(hAlign === "right") lx = startX + (blockWidth - w);
+      context.fillText(line, lx, startY + i*lineHeight);
+    });
+    context.restore();
+  }
+
+  function hexToRgba(hex, alpha){
+    const h = hex.replace("#","");
+    const bigint = parseInt(h.length === 3 ? h.split("").map(c=>c+c).join("") : h, 16);
+    const r = (bigint >> 16) & 255, g = (bigint >> 8) & 255, b = bigint & 255;
+    return "rgba(" + r + "," + g + "," + b + "," + alpha + ")";
+  }
+
+  const ANCHOR_MAP = {
+    "top-left":["left","top"], "top-center":["center","top"], "top-right":["right","top"],
+    "middle-left":["left","middle"], "center":["center","middle"], "middle-right":["right","middle"],
+    "bottom-left":["left","bottom"], "bottom-center":["center","bottom"], "bottom-right":["right","bottom"]
+  };
+
+  async function ensureFontsLoaded(){
+    const used = new Set(state.captions.map(c => c.font));
+    const promises = [];
+    used.forEach(f => {
+      try{ promises.push(document.fonts.load('700 32px "' + f + '"')); }catch(e){}
+    });
+    try{ await Promise.all(promises); }catch(e){}
+  }
+
+  let renderQueued = false;
+  function render(){
+    if(renderQueued) return;
+    renderQueued = true;
+    requestAnimationFrame(async () => {
+      renderQueued = false;
+      await ensureFontsLoaded();
+      doRender();
+    });
+  }
+
+  function doRender(){
+    const nImgs = state.images.length;
+    if(nImgs){
+      const c0 = Math.min(state.gridCols, nImgs);
+      gridReadout.textContent = "Layout: " + Math.ceil(nImgs / c0) + " row(s) × " + c0 + " column(s)";
+    } else {
+      gridReadout.textContent = "Add photos to see the grid size";
+    }
+    if(state.images.length === 0){
+      canvas.style.display = "none";
+      emptyState.style.display = "block";
+      downloadBtn.disabled = true;
+      dimsReadout.textContent = "";
+      return;
+    }
+
+    const vertical = state.direction === "vertical";
+    const gap = state.gap;
+    const n = state.images.length;
+
+    let scaled;
+    let contentW, contentH;
+    let gridInfo = null;
+    const isGrid = state.direction === "grid";
+    if(isGrid){
+      const cols = Math.min(state.gridCols, n);
+      const rows = Math.ceil(n / cols);
+      const cellW = (state.targetSize - gap * (cols - 1)) / cols;
+      const avgAspect = state.images.reduce((s, it) => s + it.img.naturalWidth / it.img.naturalHeight, 0) / n;
+      const cellH = cellW / avgAspect;
+      contentW = cols * cellW + gap * (cols - 1);
+      contentH = rows * cellH + gap * (rows - 1);
+      scaled = [];
+      gridInfo = { cols, rows, cellW, cellH };
+    } else if(vertical){
+      const w = state.targetSize;
+      scaled = state.images.map(it => {
+        const h = it.img.naturalHeight * (w / it.img.naturalWidth);
+        return { img: it.img, w, h };
+      });
+      contentW = w;
+      contentH = scaled.reduce((s,it)=>s+it.h,0) + gap*(n-1);
+    } else {
+      const h = state.targetSize;
+      scaled = state.images.map(it => {
+        const w = it.img.naturalWidth * (h / it.img.naturalHeight);
+        return { img: it.img, w, h };
+      });
+      contentH = h;
+      contentW = scaled.reduce((s,it)=>s+it.w,0) + gap*(n-1);
+    }
+
+    const bt = state.bandThickness;
+    const topCaps = state.captions.filter(c => c.position === "top");
+    const bottomCaps = state.captions.filter(c => c.position === "bottom");
+    const leftCaps = state.captions.filter(c => c.position === "left");
+    const rightCaps = state.captions.filter(c => c.position === "right");
+    const overCaps = state.captions.filter(c => c.position === "over");
+
+    const topH = topCaps.length ? bt : 0;
+    const bottomH = bottomCaps.length ? bt : 0;
+    const leftW = leftCaps.length ? bt : 0;
+    const rightW = rightCaps.length ? bt : 0;
+
+    const finalW = Math.round(leftW + contentW + rightW);
+    const finalH = Math.round(topH + contentH + bottomH);
+
+    canvas.width = finalW;
+    canvas.height = finalH;
+    canvas.style.display = "block";
+    emptyState.style.display = "none";
+
+    // base fill
+    ctx.fillStyle = state.bgColor;
+    ctx.fillRect(0, 0, finalW, finalH);
+
+    // draw band row backgrounds + text
+    function drawBand(caps, bandArea, isHorizontalBand){
+      if(!caps.length) return;
+      const count = caps.length;
+      caps.forEach((cap, i) => {
+        let slice;
+        if(isHorizontalBand){
+          const sliceW = bandArea.w / count;
+          slice = { x: bandArea.x + i*sliceW, y: bandArea.y, w: sliceW, h: bandArea.h };
+        } else {
+          const sliceH = bandArea.h / count;
+          slice = { x: bandArea.x, y: bandArea.y + i*sliceH, w: bandArea.w, h: sliceH };
+        }
+        if(cap.bg){
+          ctx.save();
+          ctx.fillStyle = hexToRgba(cap.bgColor, cap.bgOpacity);
+          ctx.fillRect(slice.x, slice.y, slice.w, slice.h);
+          ctx.restore();
+        }
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(slice.x, slice.y, slice.w, slice.h);
+        ctx.clip();
+        drawTextBlock(ctx, cap, slice, { hAlign:"center", vAlign:"middle", padding:10, boxBg:false });
+        ctx.restore();
+      });
+    }
+
+    drawBand(topCaps, { x:leftW, y:0, w:contentW, h:topH }, true);
+    drawBand(bottomCaps, { x:leftW, y:topH+contentH, w:contentW, h:bottomH }, true);
+    drawBand(leftCaps, { x:0, y:topH, w:leftW, h:contentH }, false);
+    drawBand(rightCaps, { x:leftW+contentW, y:topH, w:rightW, h:contentH }, false);
+
+    // draw images
+    let cursor = 0;
+    if(isGrid){
+      const { cols, rows, cellW, cellH } = gridInfo;
+      const lastCount = n - (rows - 1) * cols;
+      state.images.forEach((it, i) => {
+        const r = Math.floor(i / cols), c = i % cols;
+        const rowCount = (r === rows - 1) ? lastCount : cols;
+        const rowW = rowCount * cellW + gap * (rowCount - 1);
+        const x = leftW + (contentW - rowW) / 2 + c * (cellW + gap);
+        const y = topH + r * (cellH + gap);
+        const iw = it.img.naturalWidth, ih = it.img.naturalHeight;
+        if(state.gridFit === "cover"){
+          const sc = Math.max(cellW / iw, cellH / ih);
+          const sw = cellW / sc, sh = cellH / sc;
+          ctx.drawImage(it.img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, cellW, cellH);
+        } else {
+          const sc = Math.min(cellW / iw, cellH / ih);
+          const dw = iw * sc, dh = ih * sc;
+          ctx.drawImage(it.img, x + (cellW - dw) / 2, y + (cellH - dh) / 2, dw, dh);
+        }
+      });
+    }
+    scaled.forEach(it => {
+      if(vertical){
+        ctx.drawImage(it.img, leftW, topH + cursor, it.w, it.h);
+        cursor += it.h + gap;
+      } else {
+        ctx.drawImage(it.img, leftW + cursor, topH, it.w, it.h);
+        cursor += it.w + gap;
+      }
+    });
+
+    // overlay captions
+    const contentArea = { x:leftW, y:topH, w:contentW, h:contentH };
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(contentArea.x, contentArea.y, contentArea.w, contentArea.h);
+    ctx.clip();
+    overCaps.forEach(cap => {
+      const [hAlign, vAlign] = ANCHOR_MAP[cap.anchor] || ["center","middle"];
+      drawTextBlock(ctx, cap, contentArea, { hAlign, vAlign, padding:18, boxBg:true });
+    });
+    ctx.restore();
+
+    dimsReadout.textContent = finalW + " × " + finalH + "px";
+    downloadBtn.disabled = false;
+  }
+
+  // ---------- download ----------
+  downloadBtn.addEventListener("click", () => {
+    if(state.images.length === 0) return;
+    const type = formatSelect.value;
+    const ext = type === "image/png" ? "png" : "jpg";
+    if(type === "image/jpeg"){
+      // flatten transparency isn't an issue here since we always paint a bg first
+    }
+    canvas.toBlob(async (blob) => {
+      if(!blob){ showStatus("Couldn't generate the image — try again.", 3000); return; }
+      const filename = "merged-image." + ext;
+      if(downloadsCap){
+        try{
+          await downloadsCap.save({ filename, data: blob });
+          showStatus("Saved " + filename, 2500);
+        }catch(err){
+          if(err && err.code === "declined"){
+            // user said no, nothing more to do
+          } else {
+            showStatus("Couldn't save the file — try again.", 3000);
+          }
+        }
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url), 4000);
+      }
+    }, type, 0.92);
+  });
+
+  // ---------- init ----------
+  renderThumbs();
+  updateBandFieldVisibility();
+  render();
+})();
+</script>
+
+    <script>
+        // PWA Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/merge/sw.js', { scope: '/merge/' })
+                    .then(registration => {
+                        console.log('[PWA] Service Worker registered:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.error('[PWA] Service Worker registration failed:', error);
+                    });
+            });
+        }
+
+        // PWA Install Prompt
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            console.log('[PWA] App can be installed');
+        });
+
+        // Call this function from a custom install button in your UI
+        async function installPWA() {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            console.log('[PWA] Install prompt outcome:', outcome);
+            deferredPrompt = null;
+        }
+
+        window.addEventListener('appinstalled', () => {
+            console.log('[PWA] App installed successfully');
+            deferredPrompt = null;
+        });
+    </script>
+</body>
+</html>
+
