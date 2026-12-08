@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a22">
+<link rel="icon" href="icon.svg">
+<title>Quran Reader</title>
+<style>
+:root{
+  --bg:#0f2a22; --bg2:#173b30; --card:#1d4538; --gold:#e3c27a; --text:#f1efe6; --muted:#9db8ac;
+  --fs:1.7rem;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  background:radial-gradient(120% 60% at 50% 0%,var(--bg2),var(--bg)) fixed;
+  color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:env(safe-area-inset-top) 0 0;
+}
+.top{
+  position:sticky;top:0;z-index:5;background:rgba(15,42,34,.96);backdrop-filter:blur(6px);
+  padding:calc(env(safe-area-inset-top) + 8px) 12px 10px;border-bottom:1px solid rgba(227,194,122,.15);
+}
+.bar{display:flex;align-items:center;gap:8px;max-width:620px;margin:0 auto}
+.bar+.bar{margin-top:8px}
+.bar a.back{color:var(--gold);text-decoration:none;font-size:.9rem;white-space:nowrap}
+.bar .title{flex:1;text-align:center;font-size:.8rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl}
+.bar button,.bar select,.bar input{
+  background:rgba(255,255,255,.07);color:var(--text);border:1px solid rgba(255,255,255,.12);
+  border-radius:10px;padding:9px 10px;font-size:.9rem;font-family:inherit
+}
+.bar select{flex:1;min-width:0}
+.bar select option{background:#0f2a22}
+.bar input{width:72px;text-align:center}
+.bar button{cursor:pointer}
+.bar button:active{background:rgba(255,255,255,.18)}
+.bar .go{background:var(--gold);color:#1b2a1f;border:0;font-weight:600}
+.bar .sz{padding:9px 12px}
+
+#wrap{max-width:620px;margin:14px auto 90px;padding:0 12px}
+#page{
+  background:var(--card);border:1px solid rgba(227,194,122,.15);border-radius:18px;
+  padding:18px 16px 22px;box-shadow:0 8px 24px rgba(0,0,0,.28);
+  direction:rtl;font-family:"Amiri Quran","Amiri","Noto Naskh Arabic","Scheherazade New","Traditional Arabic",serif;
+  min-height:60vh;
+}
+.banner{
+  text-align:center;color:var(--gold);font-size:calc(var(--fs) * .95);
+  border:1px solid rgba(227,194,122,.5);border-radius:10px;padding:6px 8px;margin:6px 0 10px;
+  background:rgba(227,194,122,.07);
+}
+.bism{text-align:center;font-size:var(--fs);line-height:2;margin:4px 0 6px}
+.ayahs{margin:0;font-size:var(--fs);line-height:2.3;text-align:justify}
+.ay{border-radius:6px}
+.ay.hl{background:rgba(227,194,122,.25)}
+.end{
+  display:inline-block;min-width:1.7em;height:1.7em;line-height:1.55em;text-align:center;
+  border:1.5px solid var(--gold);border-radius:50%;color:var(--gold);font-size:.55em;
+  margin:0 .25em;vertical-align:middle;font-family:system-ui,sans-serif;
+}
+#msg{text-align:center;color:var(--muted);padding:40px 0;direction:ltr}
+
+.bottom{
+  position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(15,42,34,.96);backdrop-filter:blur(6px);
+  border-top:1px solid rgba(227,194,122,.15);padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);
+}
+.bottom .bar button{flex:0 0 auto;min-width:104px}
+.bottom .bar button:disabled{opacity:.35}
+#pnum{flex:1;text-align:center;font-size:.9rem;color:var(--muted)}
+#toast{
+  position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translateX(-50%);
+  background:rgba(0,0,0,.8);color:var(--text);padding:8px 14px;border-radius:20px;font-size:.85rem;
+  opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;white-space:nowrap
+}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="bar">
+    <a class="back" href="./">← Ayah Finder</a>
+    <div class="title" id="where"></div>
+    <button class="sz" id="smaller" aria-label="Smaller text">A−</button>
+    <button class="sz" id="bigger" aria-label="Larger text">A+</button>
+  </div>
+  <div class="bar">
+    <select id="surahSel" aria-label="Go to surah"></select>
+    <form id="goForm" class="bar" style="margin:0">
+      <input id="pageIn" type="number" inputmode="numeric" min="1" max="604" placeholder="Page">
+      <button class="go" type="submit">Go</button>
+    </form>
+  </div>
+</div>
+
+<div id="wrap">
+  <div id="page"><div id="msg">Loading…</div></div>
+</div>
+
+<div id="toast"></div>
+
+<div class="bottom">
+  <div class="bar">
+    <button id="next">◀ Next</button>
+    <div id="pnum"></div>
+    <button id="prev">Previous ▶</button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const ONLINE = 'https://api.alquran.cloud/v1/quran/quran-uthmani';   // used only if quranRead.json is not found
+const FLIP_SWIPE = false;   // set to true to reverse the swipe direction
+
+let SURAHS = [], byPage = {}, where = new Map(), MAXP = 604, cur = 1, fs = 1.7;
+
+const arNum = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const plain = s => s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\uFEFF]/g, '').replace(/\u0671/g, 'ا');
+
+// the data puts the bismillah in front of ayah 1 of most surahs; the page shows it as its own line
+function stripBismillah(text) {
+  const parts = text.trim().split(/\s+/);
+  if (parts.length > 4 && plain(parts.slice(0, 4).join(' ')) === 'بسم الله الرحمن الرحيم')
+    return parts.slice(4).join(' ');
+  return text;
+}
+
+async function load() {
+  let d = null;
+  try { const r = await fetch('quranRead.json'); if (r.ok) d = await r.json(); } catch (e) {}
+  if (!d || !d.data) {
+    const r = await fetch(ONLINE);
+    if (!r.ok) throw new Error('quranRead.json not found and the online copy is unreachable');
+    d = await r.json();
+  }
+  SURAHS = []; byPage = {}; where = new Map();
+  for (const s of d.data.surahs) {
+    const info = { n: s.number, name: s.name, en: s.englishName, first: null };
+    for (const a of s.ayahs) {
+      if (!a.page) throw new Error('the data has no page numbers');
+      let t = a.text.replace(/\uFEFF/g, '');
+      if (a.numberInSurah === 1 && s.number !== 1 && s.number !== 9) t = stripBismillah(t);
+      if (!byPage[a.page]) byPage[a.page] = [];
+      byPage[a.page].push({ s: s.number, a: a.numberInSurah, t });
+      where.set(s.number + ':' + a.numberInSurah, a.page);
+      if (info.first === null) info.first = a.page;
+    }
+    SURAHS.push(info);
+  }
+  MAXP = Math.max(...Object.keys(byPage).map(Number));
+  $('pageIn').max = MAXP;
+}
+
+function fillSurahSelect() {
+  const sel = $('surahSel');
+  SURAHS.forEach(s => {
+    const o = document.createElement('option');
+    o.value = s.n; o.textContent = `${s.n}. ${s.en} · ${s.name}`;
+    sel.appendChild(o);
+  });
+}
+
+function render(p, hl) {
+  const box = $('page'); box.textContent = '';
+  const items = byPage[p] || [];
+  const here = [];
+  let para = null;
+  for (const it of items) {
+    const info = SURAHS[it.s - 1];
+    if (!here.includes(info)) here.push(info);
+    if (it.a === 1) {                                   // a surah starts here
+      const b = document.createElement('div'); b.className = 'banner'; b.textContent = info.name; box.append(b);
+      if (it.s !== 1 && it.s !== 9) {
+        const m = document.createElement('div'); m.className = 'bism';
+        m.textContent = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'; box.append(m);
+      }
+      para = null;
+    }
+    if (!para) { para = document.createElement('p'); para.className = 'ayahs'; box.append(para); }
+    const sp = document.createElement('span'); sp.className = 'ay'; sp.dataset.k = it.s + ':' + it.a;
+    sp.append(it.t + ' ');
+    const e = document.createElement('span'); e.className = 'end'; e.textContent = arNum(it.a);
+    sp.append(e);
+    if (hl === sp.dataset.k) sp.classList.add('hl');
+    para.append(sp, ' ');
+  }
+  $('where').textContent = here.map(s => s.name).join(' · ');
+  $('pnum').textContent = `Page ${p} / ${MAXP}`;
+  $('pageIn').value = '';
+  $('pageIn').placeholder = p;
+  if (here.length) $('surahSel').value = here[0].n;
+  $('prev').disabled = p <= 1;
+  $('next').disabled = p >= MAXP;
+}
+
+function goPage(p, hl) {
+  p = Math.max(1, Math.min(MAXP, Math.round(+p) || 1));
+  cur = p;
+  render(p, hl || null);
+  try { history.replaceState(null, '', '#p=' + p); } catch (e) {}
+  const h = $('page').querySelector('.hl');
+  if (h) h.scrollIntoView({ block: 'center' }); else window.scrollTo(0, 0);
+}
+
+/* ---- controls ---- */
+$('next').onclick = () => goPage(cur + 1);
+$('prev').onclick = () => goPage(cur - 1);
+$('surahSel').onchange = e => goPage(SURAHS[e.target.value - 1].first);
+$('goForm').onsubmit = e => { e.preventDefault(); if ($('pageIn').value) goPage($('pageIn').value); $('pageIn').blur(); };
+
+function applySize() { document.documentElement.style.setProperty('--fs', fs + 'rem'); }
+function setSize(delta) {
+  fs = Math.max(1.1, Math.min(3, fs + delta));
+  applySize();
+  try { localStorage.setItem('readerFontSize', String(fs)); } catch (e) {}   // remembered between visits
+}
+try {                                                                          // restore the saved size
+  const saved = parseFloat(localStorage.getItem('readerFontSize'));
+  if (saved >= 1.1 && saved <= 3) { fs = saved; applySize(); }
+} catch (e) {}
+$('smaller').onclick = () => setSize(-0.15);
+$('bigger').onclick = () => setSize(0.15);
+
+// swipe like a mushaf: finger moves left -> right = next page
+let sx = 0, sy = 0;
+document.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  if (Math.abs(dx) < 70 || Math.abs(dy) > 45) return;
+  const forward = FLIP_SWIPE ? dx < 0 : dx > 0;
+  goPage(cur + (forward ? 1 : -1));
+}, { passive: true });
+
+document.addEventListener('keydown', e => {
+  if (/INPUT|SELECT/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowLeft') goPage(cur + 1);
+  if (e.key === 'ArrowRight') goPage(cur - 1);
+});
+
+// first tap highlights an ayah, a second tap on it opens it in Ayah Finder (text, audio, tafsir)
+let toastT;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
+}
+$('page').addEventListener('click', e => {
+  const ay = e.target.closest('.ay');
+  if (!ay) return;
+  if (ay.classList.contains('hl')) {
+    const [s, a] = ay.dataset.k.split(':');
+    location.href = `./#s=${s}&a=${a}`;
+    return;
+  }
+  $('page').querySelectorAll('.hl').forEach(x => x.classList.remove('hl'));
+  ay.classList.add('hl');
+  toast('Tap again to play it with tafsir');
+});
+
+/* ---- start: #p=12  or  #s=2&a=255 ---- */
+(async () => {
+  try {
+    await load();
+    fillSurahSelect();
+    const h = new URLSearchParams(location.hash.slice(1));
+    let p = +h.get('p') || 1, hl = null;
+    if (h.get('s') && h.get('a')) {
+      const k = h.get('s') + ':' + h.get('a');
+      if (where.has(k)) { p = where.get(k); hl = k; }
+    }
+    goPage(p, hl);
+  } catch (e) {
+    $('page').innerHTML = '<div id="msg"></div>';
+    $('msg').textContent = 'Could not load the Quran data: ' + e.message;
+  }
+})();
+</script>
+</body>
+</html>

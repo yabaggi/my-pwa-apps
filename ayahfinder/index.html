@@ -25,21 +25,30 @@ h1{margin:0;font-size:1.25rem;font-weight:600;letter-spacing:.04em;color:var(--g
 header p{margin:4px 0 0;font-size:.85rem;color:var(--muted)}
 main{flex:1;width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;gap:18px;padding-top:18px}
 
-.mic-wrap{position:relative;margin-top:10px;display:grid;place-items:center;width:190px;height:190px}
+.mic-row{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px}
+.mic-wrap{position:relative;display:grid;place-items:center;width:150px;height:150px}
 .mic-wrap::before,.mic-wrap::after{
-  content:"";position:absolute;inset:18px;border-radius:50%;border:2px solid var(--gold);opacity:0;
+  content:"";position:absolute;inset:14px;border-radius:50%;border:2px solid var(--gold);opacity:0;
 }
 .rec .mic-wrap::before{animation:pulse 1.6s ease-out infinite}
 .rec .mic-wrap::after{animation:pulse 1.6s ease-out .8s infinite}
 @keyframes pulse{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.55);opacity:0}}
 #mic{
-  width:128px;height:128px;border-radius:50%;border:0;cursor:pointer;z-index:1;
+  width:104px;height:104px;border-radius:50%;border:0;cursor:pointer;z-index:1;
   background:linear-gradient(145deg,#f0d28f,#c79d4a);color:#1b2a1f;
   box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 2px 4px rgba(255,255,255,.4);
   display:grid;place-items:center;transition:transform .15s,background .2s;
 }
 #mic:active{transform:scale(.95)}
-#mic svg{width:52px;height:52px;fill:currentColor}
+#mic svg{width:44px;height:44px;fill:currentColor}
+#mushafBtn{
+  width:84px;height:84px;border-radius:50%;border:1px solid rgba(227,194,122,.5);cursor:pointer;
+  background:rgba(227,194,122,.1);color:var(--gold);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  font-size:1rem;font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;
+}
+#mushafBtn span{font-size:1.5rem;line-height:1}
+#mushafBtn:active{background:rgba(227,194,122,.25)}
 .rec #mic{background:linear-gradient(145deg,#ef8077,var(--danger));color:#fff}
 .busy #mic{opacity:.6;pointer-events:none}
 
@@ -129,9 +138,12 @@ footer{font-size:.72rem;color:var(--muted);padding-top:10px;text-align:center}
 </header>
 
 <main id="app">
-  <div class="mic-wrap"><button id="mic" aria-label="Record">
-    <svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
-  </button></div>
+  <div class="mic-row">
+    <div class="mic-wrap"><button id="mic" aria-label="Record">
+      <svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+    </button></div>
+    <button id="mushafBtn" type="button" aria-label="Open the Quran reader"><span>📖</span>المصحف</button>
+  </div>
   <div id="status">Loading Quran text…</div>
   <div id="heard"></div>
 
@@ -225,6 +237,16 @@ let normText = [], skels = [], starts = [];
 let cur = -1;        // index of current ayah in Q
 
 function setStatus(t) { $('status').textContent = t; }
+
+// opened from the reader (read.html) with #s=2&a=255: show that ayah exactly like a search result
+function openFromHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  const s = +h.get('s'), a = +h.get('a');
+  if (!s || !a) return;
+  const i = Q.findIndex(x => x[0] === s && x[1] === a);
+  if (i >= 0) { play(i); setStatus(`Playing ${s}:${a}`); }
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+}
 
 /* ---------- Local server detection (Termux "node server.js") ---------- */
 let LOCAL = false, API = '';      // API = address prefix of the Node server ('' = same origin)
@@ -358,6 +380,7 @@ async function loadQuran() {
       return norm(x[2]).split(' ').map(w => { const o = off; off += skel(w).length; return o; });
     });
     setStatus('Tap the mic and recite');
+    openFromHash();
   } catch (e) {
     setStatus('Could not load the Quran text – check your connection and reload');
   }
@@ -447,7 +470,7 @@ function play(i, score) {
   const online = `${AUDIO_BASE}/${RECITER}/${pad(s)}${pad(a)}.mp3`;
   player.dataset.fb = LOCAL ? online : '';
   player.src = LOCAL ? `${API}audio/${pad(s)}/${pad(s)}${pad(a)}.mp3` : online;
-  player.play().catch(() => {});
+  player.play().catch(() => setStatus('Tap ▶ to play the audio'));
   if ('mediaSession' in navigator)
     navigator.mediaSession.metadata = new MediaMetadata({ title: `Surah ${s} · Ayah ${a}` });
 }
@@ -696,6 +719,10 @@ $('optEngine').value = 'auto';
 $('optBook').value = 'ibnashur';
 $('optBook').onchange = () => { if (cur >= 0) showTafsir(Q[cur][0], Q[cur][1]); };
 applyText();
+
+$('mushafBtn').onclick = () => {
+  location.href = cur >= 0 ? `read.html#s=${Q[cur][0]}&a=${Q[cur][1]}` : 'read.html';
+};
 
 $('manual').onsubmit = e => {
   e.preventDefault();
