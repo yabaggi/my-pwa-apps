@@ -31,6 +31,7 @@
             text-align: center;
             margin-bottom: 3rem;
             position: relative;
+            padding-top: 2.5rem;
         }
 
         .lang-switcher {
@@ -481,6 +482,44 @@
         .app-card:nth-child(7) { animation-delay: 0.7s; }
         .app-card:nth-child(8) { animation-delay: 0.8s; }
 
+        /* Hamburger menu */
+        .menu-btn {
+            position: fixed; top: 1rem; left: 1rem; z-index: 1001;
+            width: 44px; height: 44px; border: none; border-radius: 50%;
+            background: rgba(255,255,255,0.25); backdrop-filter: blur(10px);
+            color: white; font-size: 1.5rem; cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .menu-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+            opacity: 0; visibility: hidden; transition: all 0.3s; z-index: 1001;
+        }
+        .menu-overlay.show { opacity: 1; visibility: visible; }
+        .side-menu {
+            position: fixed; top: 0; left: 0; height: 100%;
+            width: 290px; max-width: 80%; background: white;
+            transform: translateX(-100%); transition: transform 0.3s;
+            z-index: 1002; overflow-y: auto;
+            box-shadow: 4px 0 24px rgba(0,0,0,0.3);
+        }
+        .side-menu.open { transform: translateX(0); }
+        .side-menu-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 1.2rem; color: white; font-weight: 700; font-size: 1.2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: sticky; top: 0;
+        }
+        .side-menu-header button {
+            background: none; border: none; color: white; font-size: 1.3rem; cursor: pointer;
+        }
+        .side-menu ul { list-style: none; padding: 0.5rem 0; }
+        .side-menu a {
+            display: flex; align-items: center; gap: 0.9rem;
+            padding: 0.8rem 1.2rem; color: #212121; text-decoration: none; font-weight: 500;
+        }
+        .side-menu a:hover, .side-menu a:active { background: #f0f0ff; }
+        .side-menu .mi { font-size: 1.5rem; width: 2rem; text-align: center; }
+
         /* Tooltip */
         .tooltip {
             position: relative;
@@ -508,56 +547,49 @@
             visibility: visible;
             opacity: 1;
         }
-    </style>
-</head>
-<body>
-    
-    
-    <style>
+
         .custom-emoji {
-            /* Set the size relative to the surrounding font size (1.2em is standard for emojis) */
             width: 1.2em;
             height: 1.2em;
-            /* Use vertical-align to align the image with the text baseline */
             vertical-align: -0.2em;
-            display: inline-block; /* Helps with sizing and alignment */
+            display: inline-block;
             margin: 0;
             padding: 0;
         }
 
-        /* Optional: Add a small right margin if you want a space between the image and the following text */
         .custom-emoji.right-spacer {
             margin-right: 5px;
         }
     </style>
+</head>
+<body>
+
+    <!-- Hamburger menu -->
+    <button id="menu-btn" class="menu-btn" aria-label="Menu" aria-expanded="false">☰</button>
+    <div id="menu-overlay" class="menu-overlay"></div>
+    <nav id="side-menu" class="side-menu" translate="no">
+        <div class="side-menu-header">
+            <span id="menu-title">Apps</span>
+            <button id="menu-close" aria-label="Close">✕</button>
+        </div>
+        <ul id="menu-list"></ul>
+    </nav>
 
     <div class="container">
         <div class="header">
-            <!-- commented -->
-            
             <div class="lang-switcher">
                 <button id="lang-en" class="lang-btn active">English</button>
                 <button id="lang-ar" class="lang-btn">العربية</button>
-                
                 <button id="lang-toggle" class="lang-toggle-btn">🌐</button>
-                
             </div>
-            
+
             <h1>
                 <img src="baggi_emoji2.png" class="custom-emoji right-spacer" alt="Baggi Symbol">
                 My PWA Apps Collection
             </h1>
             <p>Progressive Web Apps • Install • Use Offline • Fast & Reliable</p>
         </div>
-        </div>
-        <!--
-    
-    <div class="container">
-        
-        <div class="header">
-            <h1>📱 My PWA Apps Collection</h1>
-            <p>Progressive Web Apps • Install • Use Offline • Fast & Reliable</p>
-        </div>-->
+
         <!-- Search Bar -->
         <div class="search-container">
             <input 
@@ -583,15 +615,12 @@
             <button class="category-btn" data-category="utilities">
                 🔧 Utilities
             </button>
-            
             <button class="category-btn" data-category="creative">
                 🎨 Creative
             </button>
-            
             <button class="category-btn" data-category="others">
                📤 Others
             </button>
-            
         </div>
 
         <!-- Stats Bar -->
@@ -694,6 +723,7 @@
                 installAvailable: "📲 Install Available",
                 installedBadge: "✅ Installed",
                 newBadge: "✨ New",
+                menuTitle: "Apps",
                 aboutPwasTitle: "📱 Progressive Web Apps (PWAs)",
                 aboutPwasBenefits: "✨ Benefits:",
                 aboutPwasBenefit1: "• Install to home screen like native apps",
@@ -732,6 +762,7 @@
                 installAvailable: "📲 التثبيت متاح",
                 installedBadge: "✅ مثبت",
                 newBadge: "✨ جديد",
+                menuTitle: "التطبيقات",
                 aboutPwasTitle: "📱 تطبيقات الويب التقدمية (PWAs)",
                 aboutPwasBenefits: "✨ الفوائد:",
                 aboutPwasBenefit1: "• التثبيت على الشاشة الرئيسية مثل التطبيقات الأصلية",
@@ -805,14 +836,14 @@
             document.querySelector('.header h1').innerHTML = `<img src="baggi_emoji2.png" class="custom-emoji right-spacer" alt="Baggi Symbol"> ${t.title}`;
             document.querySelector('.header p').textContent = t.subtitle;
             document.getElementById('search').placeholder = t.searchPlaceholder;
+            document.getElementById('menu-title').textContent = t.menuTitle;
             
             document.querySelector('[data-category="all"]').textContent = t.allApps;
             document.querySelector('[data-category="productivity"]').innerHTML = t.productivity;
             document.querySelector('[data-category="games"]').innerHTML = t.games;
             document.querySelector('[data-category="utilities"]').innerHTML = t.utilities;
             document.querySelector('[data-category="creative"]').innerHTML = t.creative;
-
-document.querySelector('[data-category="others"]').innerHTML = t.others;
+            document.querySelector('[data-category="others"]').innerHTML = t.others;
 
             document.querySelector('#total-apps + .stat-label').textContent = t.totalApps;
             document.querySelector('#installed-apps + .stat-label').textContent = t.installed;
@@ -864,6 +895,32 @@ document.querySelector('[data-category="others"]').innerHTML = t.others;
                 `;
                 grid.innerHTML += cardHtml;
             });
+
+            renderMenu(appsData, lang);
+        }
+
+        // ============================================================================
+        // Hamburger Menu
+        // ============================================================================
+
+        function renderMenu(appsData, lang) {
+            const list = document.getElementById('menu-list');
+            list.innerHTML = appsData.map(app => {
+                const name = app[`name-${lang}`] || app.name;
+                return `<li><a href="${app.href}"><span class="mi">${app.icon}</span><span>${name}</span></a></li>`;
+            }).join('');
+        }
+
+        function openMenu() {
+            document.getElementById('side-menu').classList.add('open');
+            document.getElementById('menu-overlay').classList.add('show');
+            document.getElementById('menu-btn').setAttribute('aria-expanded', 'true');
+        }
+
+        function closeMenu() {
+            document.getElementById('side-menu').classList.remove('open');
+            document.getElementById('menu-overlay').classList.remove('show');
+            document.getElementById('menu-btn').setAttribute('aria-expanded', 'false');
         }
 
         // ============================================================================
@@ -886,6 +943,11 @@ document.querySelector('[data-category="others"]').innerHTML = t.others;
         // ============================================================================
 
         function setupEventListeners() {
+            // Hamburger menu
+            document.getElementById('menu-btn').addEventListener('click', openMenu);
+            document.getElementById('menu-close').addEventListener('click', closeMenu);
+            document.getElementById('menu-overlay').addEventListener('click', closeMenu);
+
             // Language switcher
             document.getElementById('lang-en').addEventListener('click', () => setLanguage('en'));
             document.getElementById('lang-ar').addEventListener('click', () => setLanguage('ar'));
@@ -920,7 +982,6 @@ document.querySelector('[data-category="others"]').innerHTML = t.others;
                 }
             });
 
-
             // Keyboard shortcuts
             document.addEventListener('keydown', (e) => {
                 // Ctrl/Cmd + K to focus search
@@ -928,8 +989,9 @@ document.querySelector('[data-category="others"]').innerHTML = t.others;
                     e.preventDefault();
                     searchInput.focus();
                 }
-                // Escape to clear search
+                // Escape to close menu and clear search
                 if (e.key === 'Escape') {
+                    closeMenu();
                     searchInput.value = '';
                     handleSearch('');
                 }
@@ -1191,5 +1253,3 @@ document.querySelector('[data-category="others"]').innerHTML = t.others;
     </script>
 </body>
 </html>
-
-
