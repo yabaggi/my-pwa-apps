@@ -3,33 +3,33 @@
   "name": "مهنتي والمساعد الذكي — كيف يساعد الذكاء الاصطناعي في وظيفتك؟",
   "short_name": "مهنتي ",
   "description": "استكشف كيف يساعد الذكاء الاصطناعي في ١٢٢٤ وظيفة عربية: تحليل أثر، أمثلة برومبتات جاهزة، وأدوات مقترحة لكل مهنة.",
-  "start_url": "/myjobandai/",
-  "scope": "/myjobandai/",
+  "start_url": "/my-pwa-apps/myjobandai/",
+  "scope": "/my-pwa-apps/myjobandai/",
   "display": "standalone",
   "orientation": "portrait-primary",
   "theme_color": "#2196f3",
   "background_color": "#ffffff",
   "icons": [
     {
-      "src": "/myjobandai/icons/icon-72x72.png",
+      "src": "/my-pwa-apps/myjobandai/icons/icon-72x72.png",
       "sizes": "72x72",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/myjobandai/icons/icon-192x192.png",
+      "src": "/my-pwa-apps/myjobandai/icons/icon-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/myjobandai/icons/icon-384x384.png",
+      "src": "/my-pwa-apps/myjobandai/icons/icon-384x384.png",
       "sizes": "384x384",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/myjobandai/icons/icon-512x512.png",
+      "src": "/my-pwa-apps/myjobandai/icons/icon-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
