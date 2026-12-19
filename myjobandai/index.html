@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مهنتي والمساعد الذكي — كيف يساعد الذكاء الاصطناعي في وظيفتك؟</title>
 <meta name="description" content="استكشف كيف يساعد الذكاء الاصطناعي في ١٢٢٤ وظيفة عربية: تحليل أثر، أمثلة برومبتات جاهزة، وأدوات مقترحة لكل مهنة.">
+<meta name="theme-color" content="#0e7a5f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230e7a5f'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3E%D9%85%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="مهنتي والمساعد الذكي">
+<meta property="og:title" content="مهنتي والمساعد الذكي — كيف يساعد الذكاء الاصطناعي في وظيفتك؟">
+<meta property="og:description" content="استكشف كيف يساعد الذكاء الاصطناعي في ١٢٢٤ وظيفة عربية: تحليل أثر، ٣٦٧٢ برومبت جاهز، و٢١١ أداة مقترحة.">
+<meta property="og:image" content="og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root{--bg:#f6f4ef;--card:#ffffff;--text:#1d2430;--muted:#6b7280;--line:#e5e0d5;
     --brand:#0e7a5f;--brand2:#0a5c48;--soft:#e8f4f0}
@@ -60,10 +71,6 @@
   footer{border-top:1px solid var(--line);padding:20px 0 34px;text-align:center;
     color:var(--muted);font-size:14px}
 </style>
-    <meta name="theme-color" content="#2196f3">
-    <link rel="manifest" href="/my-pwa-apps/myjobandai/manifest.json">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <link rel="apple-touch-icon" href="/my-pwa-apps/myjobandai/icons/icon-192x192.png">
 </head>
 <body>
 <div class="wrap">
@@ -155,42 +162,5 @@
     الأدوات المذكورة أمثلة اعتبارًا من ديسمبر ٢٠٢٦، وقد تتغير أسعارها وتوفرها.
   </footer>
 </div>
-
-    <script>
-        // PWA Service Worker Registration
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/my-pwa-apps/myjobandai/sw.js', { scope: '/my-pwa-apps/myjobandai/' })
-                    .then(registration => {
-                        console.log('[PWA] Service Worker registered:', registration.scope);
-                    })
-                    .catch(error => {
-                        console.error('[PWA] Service Worker registration failed:', error);
-                    });
-            });
-        }
-
-        // PWA Install Prompt
-        let deferredPrompt;
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            console.log('[PWA] App can be installed');
-        });
-
-        // Call this function from a custom install button in your UI
-        async function installPWA() {
-            if (!deferredPrompt) return;
-            deferredPrompt.prompt();
-            const { outcome } = await deferredPrompt.userChoice;
-            console.log('[PWA] Install prompt outcome:', outcome);
-            deferredPrompt = null;
-        }
-
-        window.addEventListener('appinstalled', () => {
-            console.log('[PWA] App installed successfully');
-            deferredPrompt = null;
-        });
-    </script>
 </body>
 </html>

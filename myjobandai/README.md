@@ -53,6 +53,8 @@ python3 -m http.server 8000
 | `app.html` | تطبيق استكشاف الوظائف |
 | `data.js` | كل البيانات مدمجة (`window.JOB_AI_DATA`) |
 | `build_data_js.py` | سكربت إعادة توليد `data.js` من ملفات JSON |
+| `og-image.png` | صورة معاينة المشاركة (واتساب/فيسبوك/إكس) |
+| `make_og_image.py` | سكربت إعادة توليد `og-image.png` |
 
 البيانات الأصلية ثلاثة ملفات JSON مترابطة بالمسمى الوظيفي:
 
