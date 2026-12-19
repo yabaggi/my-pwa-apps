@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>كيف يساعد الذكاء الاصطناعي في وظيفتك؟</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --text:#17202a; --muted:#667085; --line:#e4e7ec;
+    --brand:#0f766e; --brand-dark:#115e59; --soft:#e6f4f1;
+    --high:#b42318; --high-bg:#fef3f2; --mid:#b54708; --mid-bg:#fffaeb;
+    --low:#027a48; --low-bg:#ecfdf3; --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{--bg:#101418;--card:#1a2027;--text:#eef2f6;--muted:#a7b0bc;--line:#2b333d;
+      --soft:#123b37;--high-bg:#3a1714;--mid-bg:#3a2a10;--low-bg:#0e2e20;}
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.65}
+  header{background:linear-gradient(135deg,var(--brand),var(--brand-dark));color:#fff;
+    padding:calc(18px + env(safe-area-inset-top)) 16px 16px}
+  header h1{margin:0;font-size:22px;line-height:1.4}
+  header p{margin:6px 0 0;opacity:.92;font-size:14px}
+  .stats{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .stat{background:rgba(255,255,255,.16);border-radius:12px;padding:6px 12px;font-size:13px}
+  .stat b{font-size:16px}
+  main{max-width:760px;margin:0 auto;padding:14px 14px calc(30px + env(safe-area-inset-bottom))}
+  .controls{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5}
+  input[type=search],select{width:100%;padding:13px 14px;font-size:16px;border:1px solid var(--line);
+    border-radius:12px;background:var(--card);color:var(--text);font-family:inherit}
+  .row{display:flex;gap:8px;margin-top:8px}
+  .row select{flex:1;min-width:0}
+  .chips{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--text);
+    border-radius:99px;padding:7px 14px;font-size:14px;font-family:inherit;cursor:pointer}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .meta{color:var(--muted);font-size:13px;margin:10px 2px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 16px;margin-bottom:10px;cursor:pointer}
+  .card:active{transform:scale(.995)}
+  .title{font-size:18px;font-weight:700;line-height:1.45}
+  .path{color:var(--muted);font-size:13px;margin-top:2px}
+  .badge{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:600}
+  .b-high{background:var(--high-bg);color:var(--high)}
+  .b-mid{background:var(--mid-bg);color:var(--mid)}
+  .b-low{background:var(--low-bg);color:var(--low)}
+  .fav{float:left;background:none;border:none;font-size:20px;cursor:pointer;color:#f5b301;padding:2px}
+  .preview{color:var(--muted);font-size:14px;margin-top:8px;display:-webkit-box;
+    -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  button.more{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;
+    background:var(--card);color:var(--brand);font-size:15px;font-family:inherit;cursor:pointer}
+  .empty{text-align:center;color:var(--muted);padding:40px 10px}
+  /* detail */
+  #detail{display:none}
+  .back{background:none;border:none;color:var(--brand);font-size:16px;font-family:inherit;
+    cursor:pointer;padding:6px 0}
+  .section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 16px;margin-bottom:10px}
+  .section h3{margin:0 0 6px;font-size:16px;color:var(--brand)}
+  .section p{margin:0}
+  .section ul{margin:0;padding-inline-start:20px}
+  .section li{margin:4px 0}
+  .actions{display:flex;gap:8px}
+  .actions button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);
+    background:var(--card);color:var(--text);font-size:15px;font-family:inherit;cursor:pointer}
+  .actions .primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;padding:18px 10px}
+  .prompt{background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+  .prompt p{margin:0 0 8px}
+  .prompt button{border:1px solid var(--line);background:var(--card);color:var(--brand);
+    border-radius:99px;padding:5px 14px;font-size:13.5px;font-family:inherit;cursor:pointer}
+  .tool{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+  .tool:last-child{border-bottom:none}
+  .tool b{white-space:nowrap}
+  .tool span{color:var(--muted);font-size:14px;text-align:left}
+</style>
+</head>
+<body>
+<header>
+  <h1>🤖 كيف يساعد الذكاء الاصطناعي في وظيفتك؟</h1>
+  <p>استكشف ١٢٢٤ مسمى وظيفياً عربياً: حالات استخدام عملية، وأثره في الإنتاجية والقرار والابتكار.</p>
+  <div class="stats" id="stats"></div>
+</header>
+
+<main>
+  <div id="browse">
+    <div class="controls">
+      <input type="search" id="q" placeholder="ابحث عن وظيفة… مثال: طبيب، محاسب، نجار" autocomplete="off">
+      <div class="row">
+        <select id="cat"><option value="">كل الفئات</option></select>
+        <select id="sub"><option value="">كل المجموعات الفرعية</option></select>
+      </div>
+      <div class="chips" id="chips">
+        <button class="chip on" data-impact="">الكل</button>
+        <button class="chip" data-impact="عالٍ">تأثير عالٍ</button>
+        <button class="chip" data-impact="متوسط">تأثير متوسط</button>
+        <button class="chip" data-impact="منخفض">تأثير منخفض</button>
+        <button class="chip" data-impact="fav">★ المفضلة</button>
+        <button class="chip" id="random">🎲 وظيفة عشوائية</button>
+      </div>
+    </div>
+    <div class="meta" id="count"></div>
+    <div id="list"></div>
+    <button class="more" id="more" style="display:none">عرض المزيد</button>
+    <div class="empty" id="empty" style="display:none">لا توجد نتائج مطابقة. جرّب كلمة أخرى أو امسح الفلاتر.</div>
+  </div>
+
+  <div id="detail"></div>
+  <footer>البيانات من ملفي job-titles-arabic.json و job-titles-ai-analysis.json — تعمل دون اتصال بعد فتحها.</footer>
+</main>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  "use strict";
+  var DATA = window.JOB_AI_DATA || {categories:[], analyses:[]};
+  var analyses = DATA.analyses || [];
+  var byTitle = {};
+  analyses.forEach(function(a){ byTitle[a.title_ar] = a; });
+  var ptByTitle = {};
+  (DATA.prompts_tools||[]).forEach(function(e){ ptByTitle[e.title_ar] = e; });
+
+  // Titles without analysis (regional/colloquial) come from the dataset file.
+  var extra = [];
+  (DATA.categories||[]).forEach(function(c){
+    (c.subgroups||[]).forEach(function(s){
+      (s.titles||[]).forEach(function(t){
+        if(!byTitle[t]) extra.push({title_ar:t, category_ar:c.name_ar, subgroup_ar:s.name_ar, ai_impact:"", ai_use_cases:[], _noAnalysis:true});
+      });
+    });
+  });
+  var all = analyses.concat(extra);
+
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s||"").replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+  // Arabic-insensitive search: strip diacritics/tatweel, unify letter forms.
+  var norm = function(s){ return String(s||"")
+    .replace(/[\u064B-\u0652\u0640]/g,"")
+    .replace(/[إأآا]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+    .toLowerCase().trim(); };
+
+  var favs = {};
+  try{ favs = JSON.parse(localStorage.getItem("jobai-favs")||"{}"); }catch(e){}
+  function saveFavs(){ try{ localStorage.setItem("jobai-favs", JSON.stringify(favs)); }catch(e){} }
+
+  // Stats
+  var counts = {"عالٍ":0,"متوسط":0,"منخفض":0};
+  analyses.forEach(function(a){ if(counts[a.ai_impact]!==undefined) counts[a.ai_impact]++; });
+  $("stats").innerHTML =
+    '<span class="stat"><b>'+analyses.length+'</b> وظيفة محللة</span>'+
+    '<span class="stat">عالٍ <b>'+counts["عالٍ"]+'</b></span>'+
+    '<span class="stat">متوسط <b>'+counts["متوسط"]+'</b></span>'+
+    '<span class="stat">منخفض <b>'+counts["منخفض"]+'</b></span>';
+
+  // Category / subgroup selects (from the dataset file, preserving its order)
+  var catSel = $("cat"), subSel = $("sub");
+  (DATA.categories||[]).forEach(function(c){
+    var o=document.createElement("option"); o.value=c.name_ar; o.textContent=c.name_ar; catSel.appendChild(o);
+  });
+  function fillSubs(){
+    subSel.innerHTML='<option value="">كل المجموعات الفرعية</option>';
+    var c=(DATA.categories||[]).filter(function(x){return x.name_ar===catSel.value;})[0];
+    if(!c) return;
+    c.subgroups.forEach(function(s){
+      var o=document.createElement("option"); o.value=s.name_ar; o.textContent=s.name_ar; subSel.appendChild(o);
+    });
+  }
+
+  var impact="", shown=60, filtered=all;
+  function badge(a){
+    if(!a.ai_impact) return '<span class="badge">بلا تحليل</span>';
+    var cls = a.ai_impact==="عالٍ"?"b-high":a.ai_impact==="متوسط"?"b-mid":"b-low";
+    return '<span class="badge '+cls+'">تأثير الذكاء الاصطناعي: '+esc(a.ai_impact)+'</span>';
+  }
+  function apply(){
+    var q=norm($("q").value);
+    filtered=all.filter(function(a){
+      if(catSel.value && a.category_ar!==catSel.value) return false;
+      if(subSel.value && a.subgroup_ar!==subSel.value) return false;
+      if(impact==="fav"){ if(!favs[a.title_ar]) return false; }
+      else if(impact && a.ai_impact!==impact) return false;
+      if(q){
+        var hay=norm(a.title_ar+" "+a.category_ar+" "+a.subgroup_ar+" "+(a.ai_use_cases||[]).join(" "));
+        if(hay.indexOf(q)===-1) return false;
+      }
+      return true;
+    });
+    shown=60; render();
+  }
+  function render(){
+    $("count").textContent = filtered.length + " نتيجة";
+    $("empty").style.display = filtered.length? "none":"block";
+    $("list").innerHTML = filtered.slice(0,shown).map(function(a){
+      return '<div class="card" data-title="'+esc(a.title_ar)+'">'+
+        '<button class="fav" data-fav="'+esc(a.title_ar)+'" aria-label="المفضلة">'+(favs[a.title_ar]?"★":"☆")+'</button>'+
+        '<div class="title">'+esc(a.title_ar)+'</div>'+
+        '<div class="path">'+esc(a.category_ar)+' ← '+esc(a.subgroup_ar)+'</div>'+
+        '<div style="margin-top:8px">'+badge(a)+'</div>'+
+        (a.productivity?'<div class="preview">'+esc(a.productivity)+'</div>':'')+
+        '</div>';
+    }).join("");
+    $("more").style.display = filtered.length>shown? "block":"none";
+  }
+
+  function section(title, body){
+    return body? '<div class="section"><h3>'+title+'</h3>'+body+'</div>' : "";
+  }
+  function promptToolsHtml(a){
+    var e=ptByTitle[a.title_ar];
+    if(!e) return "";
+    var prompts=(e.prompt_samples||[]).map(function(p,i){
+      return '<div class="prompt"><p>'+esc(p)+'</p>'+
+        '<button data-copy-prompt="'+i+'">نسخ البرومبت</button></div>';
+    }).join("");
+    var tools=(e.ai_tools||[]).map(function(t){
+      return '<div class="tool"><b>'+esc(t.name)+'</b><span>'+esc(t.use_ar)+'</span></div>';
+    }).join("");
+    return section("✍️ أمثلة على البرومبتات", prompts)+
+           section("🧰 أدوات ذكاء اصطناعي مقترحة", tools);
+  }
+  function copyText(text, btn, label){
+    function done(){ btn.textContent="✓ تم النسخ";
+      setTimeout(function(){ btn.textContent=label; },1600); }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){});
+    }
+  }
+  function openDetail(a){
+    var d=$("detail");
+    var favBtn = favs[a.title_ar]? "★ في المفضلة":"☆ أضف إلى المفضلة";
+    d.innerHTML =
+      '<button class="back" id="back">→ عودة إلى القائمة</button>'+
+      '<div class="section"><div class="title" style="font-size:24px">'+esc(a.title_ar)+'</div>'+
+      '<div class="path">'+esc(a.category_ar)+' ← '+esc(a.subgroup_ar)+'</div>'+
+      '<div style="margin-top:10px">'+badge(a)+'</div></div>'+
+      (a._noAnalysis
+        ? section("لا يوجد تحليل بعد","<p>هذا المسمى من فئة المسميات الإقليمية والعامية، ولم يشمله تحليل الذكاء الاصطناعي.</p>")
+        : section("💡 حالات استخدام عملية","<ul>"+a.ai_use_cases.map(function(u){return "<li>"+esc(u)+"</li>";}).join("")+"</ul>")+
+          section("⚡ الإنتاجية","<p>"+esc(a.productivity)+"</p>")+
+          section("🧭 اتخاذ القرار","<p>"+esc(a.decision_making)+"</p>")+
+          section("🚀 الابتكار","<p>"+esc(a.innovation)+"</p>")+
+          section("🧑 ما يبقى بشرياً","<p>"+esc(a.human_edge)+"</p>")+
+          section("⚠️ المخاطر والحدود","<p>"+esc(a.risks)+"</p>"))+
+      promptToolsHtml(a)+
+      '<div class="actions"><button id="favBtn">'+favBtn+'</button>'+
+      '<button class="primary" id="copyBtn">نسخ الملخص</button></div>';
+    $("browse").style.display="none"; d.style.display="block";
+    window.scrollTo(0,0);
+    $("back").onclick=function(){ d.style.display="none"; $("browse").style.display="block"; render(); };
+    Array.prototype.forEach.call(d.querySelectorAll("[data-copy-prompt]"),function(btn){
+      btn.onclick=function(){
+        var e=ptByTitle[a.title_ar];
+        var p=e&&e.prompt_samples[Number(btn.getAttribute("data-copy-prompt"))];
+        if(p) copyText(p, btn, "نسخ البرومبت");
+      };
+    });
+    $("favBtn").onclick=function(){
+      if(favs[a.title_ar]) delete favs[a.title_ar]; else favs[a.title_ar]=1;
+      saveFavs(); openDetail(a);
+    };
+    $("copyBtn").onclick=function(){
+      var text=a.title_ar+" ("+a.category_ar+" ← "+a.subgroup_ar+")\n"+
+        (a.ai_impact? "تأثير الذكاء الاصطناعي: "+a.ai_impact+"\n":"")+
+        (a.ai_use_cases&&a.ai_use_cases.length? "حالات الاستخدام:\n- "+a.ai_use_cases.join("\n- ")+"\n":"")+
+        (a.productivity? "الإنتاجية: "+a.productivity+"\n":"")+
+        (a.decision_making? "اتخاذ القرار: "+a.decision_making+"\n":"")+
+        (a.innovation? "الابتكار: "+a.innovation:"");
+      var btn=$("copyBtn");
+      function done(){ btn.textContent="✓ تم النسخ"; setTimeout(function(){btn.textContent="نسخ الملخص";},1600); }
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done).catch(function(){});
+      }
+    };
+  }
+
+  $("list").addEventListener("click",function(e){
+    var favBtn=e.target.closest("[data-fav]");
+    if(favBtn){
+      e.stopPropagation();
+      var t=favBtn.getAttribute("data-fav");
+      if(favs[t]) delete favs[t]; else favs[t]=1;
+      saveFavs(); render(); return;
+    }
+    var card=e.target.closest("[data-title]");
+    if(card){
+      var title=card.getAttribute("data-title");
+      var a=all.filter(function(x){return x.title_ar===title;})[0];
+      if(a) openDetail(a);
+    }
+  });
+  $("q").addEventListener("input",apply);
+  catSel.addEventListener("change",function(){ fillSubs(); apply(); });
+  subSel.addEventListener("change",apply);
+  $("more").addEventListener("click",function(){ shown+=60; render(); });
+  $("chips").addEventListener("click",function(e){
+    var chip=e.target.closest(".chip"); if(!chip) return;
+    if(chip.id==="random"){
+      var pool=analyses.length?analyses:all;
+      openDetail(pool[Math.floor(Math.random()*pool.length)]); return;
+    }
+    impact=chip.getAttribute("data-impact")||"";
+    Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"),function(c){
+      c.classList.toggle("on",c===chip);
+    });
+    apply();
+  });
+
+  apply();
+})();
+</script>
+</body>
+</html>
