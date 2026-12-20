@@ -71,6 +71,9 @@
   footer{border-top:1px solid var(--line);padding:20px 0 34px;text-align:center;
     color:var(--muted);font-size:14px}
 </style>
+    <link rel="manifest" href="/myjobandai/manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="/myjobandai/icons/icon-192x192.png">
 </head>
 <body>
 <div class="wrap">
@@ -162,5 +165,42 @@
     الأدوات المذكورة أمثلة اعتبارًا من ديسمبر ٢٠٢٦، وقد تتغير أسعارها وتوفرها.
   </footer>
 </div>
+
+    <script>
+        // PWA Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/myjobandai/sw.js', { scope: '/myjobandai/' })
+                    .then(registration => {
+                        console.log('[PWA] Service Worker registered:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.error('[PWA] Service Worker registration failed:', error);
+                    });
+            });
+        }
+
+        // PWA Install Prompt
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            console.log('[PWA] App can be installed');
+        });
+
+        // Call this function from a custom install button in your UI
+        async function installPWA() {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            console.log('[PWA] Install prompt outcome:', outcome);
+            deferredPrompt = null;
+        }
+
+        window.addEventListener('appinstalled', () => {
+            console.log('[PWA] App installed successfully');
+            deferredPrompt = null;
+        });
+    </script>
 </body>
 </html>
