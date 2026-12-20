@@ -1,5 +1,18 @@
 [
     {
+    "href": "stats-report/",
+    "category": "Others",
+    "category-ar": "",
+    "keywords": "Nn",
+    "keywords-ar": "",
+    "icon": "📦",
+    "name": "Statistics Report",
+    "name-ar": "Statistics Report",
+    "description": "Generates statistical report for any data",
+    "description-ar": "Generate statistical report",
+    "badges": []
+  },
+    {
     "href": "dssearch/",
     "category": "Others",
     "category-ar": "",
