@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e7a5f">
+<title>Stats Report — analyse your CSV</title>
+<meta name="description" content="Offline, mobile-friendly statistics for any CSV: per-column stats, correlations with p-values, ANOVA, chi-square, multiple regression, SVG charts and plain-English interpretation.">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--text:#1d2430;--muted:#667085;--line:#e3ded2;--brand:#0e7a5f;--brand2:#0a5c48;--soft:#e8f4f0;--red:#c0392b;--chartbg:#fff;--grid:#eee;--axis:#999;--ptlabel:#555}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1b212b;--text:#e8ecf2;--muted:#9aa4b2;--line:#2c3542;--brand:#2fbf9b;--brand2:#25a583;--soft:#173129;--red:#ff8a75;--chartbg:#1b212b;--grid:#2c3542;--axis:#778;--ptlabel:#aab}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 48px}
+header{text-align:center;padding:18px 0 8px}
+h1{margin:0;font-size:clamp(26px,7vw,38px);line-height:1.2}
+h1 .accent{color:var(--brand)}
+.tag{color:var(--muted);margin:8px auto 4px;max-width:560px}
+.ver{color:var(--muted);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;overflow:hidden}
+.card h2{margin:0 0 8px;font-size:20px}
+.card h3{margin:14px 0 6px;font-size:16px}
+.btn{display:inline-block;background:var(--brand);color:#fff;border:0;border-radius:99px;padding:11px 20px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;margin:4px 4px 4px 0;text-decoration:none}
+.btn:active{background:var(--brand2)}
+.btn.ghost{background:var(--soft);color:var(--brand);border:1px solid var(--line)}
+.btn:disabled{opacity:.45}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:22px 12px;text-align:center;color:var(--muted);margin:10px 0}
+.drop.over{border-color:var(--brand);background:var(--soft);color:var(--text)}
+textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+select{font-size:16px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);max-width:100%}
+label{font-weight:700}
+.small{color:var(--muted);font-size:14px}
+.err{color:var(--red);font-weight:700}
+svg{max-width:100%;height:auto;display:block;margin:8px auto}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:14px;min-width:100%}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.kv div{background:var(--soft);border-radius:12px;padding:8px 10px}
+.kv b{display:block;font-size:17px;overflow-wrap:anywhere}
+.kv span{color:var(--muted);font-size:12.5px}
+.pill{display:inline-block;background:var(--soft);color:var(--brand);border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700}
+.formula{font-weight:800;overflow-wrap:anywhere}
+ul.interp{padding-left:20px;margin:6px 0}
+ul.interp li{margin:7px 0}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:18px 0}
+input[type=file]{display:none}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--brand);flex:0 0 auto}
+.colpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:10px 0}
+.colpick label{display:flex;align-items:center;gap:8px;font-weight:600;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:9px 11px;cursor:pointer;overflow-wrap:anywhere}
+.colpick label.off{opacity:.45}
+.colpick .meta{margin-left:auto;color:var(--muted);font-size:12.5px;font-weight:600;white-space:nowrap}
+.previewwrap{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
+.previewwrap table{min-width:max-content}
+.previewwrap th{position:sticky;top:0;background:var(--card);z-index:1;text-align:left}
+.previewwrap td{text-align:left;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.previewwrap .rownum{color:var(--muted);text-align:right}
+.previewwrap .excluded{opacity:.32}
+.previewwrap th label{display:flex;align-items:center;gap:6px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<p class="small" style="text-align:left;margin:0"><a href="index.html" style="color:var(--brand);font-weight:700;text-decoration:none">← Home</a></p>
+<h1>Stats <span class="accent">Report</span></h1>
+<p class="tag">Automatic statistics for any CSV, on your phone, fully offline. 1 column describes, 2 relate, 3+ model.</p>
+<p class="ver">Version <span id="ver"></span> · vanilla HTML/CSS/JS · no libraries · your data never leaves this device</p>
+</header>
+
+<section class="card">
+<h2>1. Load data</h2>
+<div class="row">
+<button class="btn" id="pickBtn" type="button">Choose CSV file</button>
+<input type="file" id="fileInput" accept=".csv,.txt,text/csv,text/plain">
+</div>
+<div class="drop" id="drop">…or drag &amp; drop a CSV file here</div>
+<p class="small">Try a built-in sample:</p>
+<div class="row">
+<button class="btn ghost" data-sample="women" type="button">women (R)</button>
+<button class="btn ghost" data-sample="sales" type="button">sales sample</button>
+<button class="btn ghost" data-sample="iris" type="button">iris-like mini</button>
+</div>
+<h3>…or paste CSV text</h3>
+<textarea id="paste" placeholder="height,weight&#10;58,115&#10;59,117&#10;…"></textarea>
+<div class="row"><button class="btn" id="pasteBtn" type="button">Analyse pasted data</button></div>
+<p class="err" id="error" role="alert"></p>
+</section>
+
+<section class="card" id="previewCard" hidden>
+<h2>2. View data &amp; choose columns</h2>
+<p class="small" id="dataSummary"></p>
+<div class="row">
+<button class="btn ghost" id="selectAllBtn" type="button">Select all</button>
+<button class="btn ghost" id="selectNoneBtn" type="button">Select none</button>
+<button class="btn ghost" id="numericOnlyBtn" type="button">Numeric only</button>
+</div>
+<div class="colpick" id="columnPicker"></div>
+<p class="small" id="selectionMsg" role="status"></p>
+<div class="row">
+<label for="previewRows">Show rows:</label>
+<select id="previewRows">
+<option value="10">first 10</option>
+<option value="20" selected>first 20</option>
+<option value="50">first 50</option>
+<option value="100">first 100</option>
+<option value="all">all rows</option>
+</select>
+</div>
+<div class="previewwrap" id="previewWrap"></div>
+<p class="small" id="previewNote"></p>
+<p class="small">Tick or untick a column above, or in the table header. The analysis below updates to use only the ticked columns. Untick an ID, a name, or any column you do not want in correlations and regression.</p>
+</section>
+
+<section class="card" id="controls" hidden>
+<h2>3. Regression target</h2>
+<div class="row">
+<label for="target">Predict:</label>
+<select id="target"></select>
+</div>
+<p class="small">Changing the target re-runs the whole analysis. Default is the last numeric column, like the Python script.</p>
+<div class="row">
+<button class="btn ghost" id="copyBtn" type="button">Copy interpretation</button>
+<button class="btn" id="shareBtn" type="button" hidden>Share / save report</button>
+<a class="btn ghost" id="downloadBtn" href="#" download="stats-report.html">Download report HTML</a>
+<a class="btn ghost" id="openBtn" href="#" target="_blank" rel="noopener">Open report in new tab</a>
+</div>
+<p class="small" id="copyMsg"></p>
+<div id="downloadNotice" hidden>
+<p class="small"><b>Downloaded once.</b> Mobile Chrome blocks further downloads from the same page unless the user allows multiple downloads in Chrome settings, and it does not tell the user. So: use <b>Share / save report</b> (works every time), or tap <b>Download</b> again and this page will reload with your data and column choices kept, ready to download once more.</p>
+<div class="row"><button class="btn ghost" id="allowMultiBtn" type="button">My Chrome allows multiple downloads</button></div>
+</div>
+</section>
+
+<main id="results"></main>
+<footer>Rule-based interpretation, offline, no AI. Significance: *** p&lt;0.001, ** p&lt;0.01, * p&lt;0.05, ns = not significant.<br>Port of stats_report.py — same numbers, same rules.</footer>
+</div>
+<script>
+"use strict";
+const VERSION = "2026-12-21.5";
+document.getElementById("ver").textContent = VERSION;
+
+/* ===== core helpers (ported from stats_report.py) ===== */
+const MISSING = new Set(["","na","n/a","null","none","nan","-","?"]);
+const isMissing = v => v === null || v === undefined || MISSING.has(String(v).trim().toLowerCase());
+function parseNumber(v){
+  if (v === null || v === undefined) return null;
+  const s = String(v).trim().replace(/,/g,"");
+  if (s === "") return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
+const MONTHS = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+function parseDate(v){
+  const s = String(v).trim(); let m;
+  const mk = (y,mo,d,h=0,mi=0,se=0) => {
+    const dt = new Date(Date.UTC(y,mo,d,h,mi,se));
+    return (dt.getUTCFullYear()===y && dt.getUTCMonth()===mo && dt.getUTCDate()===d) ? dt : null;
+  };
+  if (m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/))
+    return mk(+m[1],+m[2]-1,+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0));
+  if (m = s.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/)) return mk(+m[1],+m[2]-1,+m[3]);
+  if (m = s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/)) return mk(+m[3],+m[2]-1,+m[1]);
+  if (m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)) return mk(+m[3],+m[2]-1,+m[1]);
+  if (m = s.match(/^(\d{1,2}) ([A-Za-z]{3})[a-z]* (\d{4})$/i)) {
+    const mo = MONTHS[m[2].toLowerCase()]; return mo===undefined?null:mk(+m[3],mo,+m[1]);
+  }
+  if (m = s.match(/^([A-Za-z]{3})[a-z]* (\d{1,2}), (\d{4})$/i)) {
+    const mo = MONTHS[m[1].toLowerCase()]; return mo===undefined?null:mk(+m[3],mo,+m[2]);
+  }
+  return null;
+}
+function detectType(values){
+  const present = values.filter(v => !isMissing(v));
+  if (!present.length) return "empty";
+  if (present.filter(v => parseNumber(v) !== null).length / present.length >= 0.9) return "numeric";
+  if (present.filter(v => parseDate(v) !== null).length / present.length >= 0.9) return "date";
+  return "categorical";
+}
+const mean = xs => xs.length ? xs.reduce((a,b)=>a+b,0)/xs.length : null;
+function variance(xs, m){
+  if (xs.length < 2) return 0;
+  m = (m === undefined) ? mean(xs) : m;
+  return xs.reduce((a,x)=>a+(x-m)**2,0)/(xs.length-1);
+}
+function quantile(sorted, q){
+  if (!sorted.length) return null;
+  const pos = (sorted.length-1)*q, lo = Math.floor(pos), hi = Math.ceil(pos);
+  return lo === hi ? sorted[lo] : sorted[lo] + (sorted[hi]-sorted[lo])*(pos-lo);
+}
+const sortedCopy = xs => [...xs].sort((a,b)=>a-b);
+function counter(vals){
+  const c = new Map();
+  for (const v of vals) c.set(v, (c.get(v)||0)+1);
+  return c;
+}
+function numericStats(xs){
+  const s = sortedCopy(xs), m = mean(xs), v = variance(xs), sd = Math.sqrt(v);
+  const q1 = quantile(s,.25), med = quantile(s,.5), q3 = quantile(s,.75), iqr = q3-q1;
+  const outliers = xs.filter(x => x < q1-1.5*iqr || x > q3+1.5*iqr);
+  const skew = sd ? xs.reduce((a,x)=>a+((x-m)/sd)**3,0)/xs.length : 0;
+  const kurt = sd ? xs.reduce((a,x)=>a+((x-m)/sd)**4,0)/xs.length - 3 : 0;
+  let mode = xs[0], modeCount = 0;
+  for (const [val,n] of counter(xs)) if (n > modeCount){ mode = val; modeCount = n; }
+  const lo = s[0], hi = s[s.length-1]; let bins = [];
+  if (hi > lo){
+    const width = (hi-lo)/10, counts = Array(10).fill(0);
+    for (const x of xs) counts[Math.min(Math.floor((x-lo)/width),9)]++;
+    bins = counts.map((count,i)=>({from:+(lo+i*width).toFixed(4), to:+(lo+(i+1)*width).toFixed(4), count}));
+  }
+  return {count:xs.length, mean:m, median:med, mode, mode_count:modeCount, min:lo, max:hi,
+    range:hi-lo, q1, q3, iqr, variance:v, std:sd, cv_percent: m ? sd/m*100 : null,
+    skewness:skew, kurtosis_excess:kurt, p5:quantile(s,.05), p95:quantile(s,.95),
+    outliers_iqr_count:outliers.length, histogram_10_bins:bins};
+}
+function categoricalStats(vals){
+  const c = counter(vals), total = vals.length;
+  let entropy = 0;
+  for (const n of c.values()) entropy -= (n/total)*Math.log2(n/total);
+  const top = [...c.entries()].sort((a,b)=>b[1]-a[1]).slice(0,10)
+    .map(([value,n])=>({value, count:n, percent:+(n/total*100).toFixed(2)}));
+  return {count:total, unique:c.size, entropy_bits:entropy, top};
+}
+function dateStats(dates){
+  const s = [...dates].sort((a,b)=>a-b);
+  const byMonth = {}, byWeekday = {};
+  const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  for (const d of dates){
+    const mk = d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0");
+    byMonth[mk] = (byMonth[mk]||0)+1;
+    const wd = days[d.getUTCDay()]; byWeekday[wd] = (byWeekday[wd]||0)+1;
+  }
+  const gaps = [];
+  for (let i=0;i<s.length-1;i++) gaps.push(Math.round((s[i+1]-s[i])/86400000));
+  return {count:dates.length, min:s[0].toISOString(), max:s[s.length-1].toISOString(),
+    span_days:Math.round((s[s.length-1]-s[0])/86400000),
+    median_gap_days: gaps.length ? quantile(sortedCopy(gaps),.5) : null,
+    by_month:Object.fromEntries(Object.entries(byMonth).sort()), by_weekday:byWeekday};
+}
+function ranks(xs){
+  const order = xs.map((_,i)=>i).sort((a,b)=>xs[a]-xs[b]);
+  const r = Array(xs.length).fill(0); let i = 0;
+  while (i < order.length){
+    let j = i;
+    while (j+1 < order.length && xs[order[j+1]] === xs[order[i]]) j++;
+    const avg = (i+j)/2 + 1;
+    for (let k=i;k<=j;k++) r[order[k]] = avg;
+    i = j+1;
+  }
+  return r;
+}
+function pearson(xs, ys){
+  if (!xs.length) return null;
+  const mx = mean(xs), my = mean(ys);
+  let num=0, dx=0, dy=0;
+  xs.forEach((x,i)=>{ num += (x-mx)*(ys[i]-my); dx += (x-mx)**2; dy += (ys[i]-my)**2; });
+  const den = Math.sqrt(dx*dy);
+  return den ? num/den : null;
+}
+function linreg(xs, ys){
+  const mx = mean(xs), my = mean(ys);
+  const sxx = xs.reduce((a,x)=>a+(x-mx)**2,0);
+  const slope = sxx ? xs.reduce((a,x,i)=>a+(x-mx)*(ys[i]-my),0)/sxx : 0;
+  const intercept = my - slope*mx;
+  const ssRes = ys.reduce((a,y,i)=>a+(y-(slope*xs[i]+intercept))**2,0);
+  const ssTot = ys.reduce((a,y)=>a+(y-my)**2,0);
+  return {slope, intercept, r_squared: ssTot ? 1-ssRes/ssTot : null};
+}
+function solve(A, b){
+  const n = b.length;
+  const M = A.map((row,i)=>[...row, b[i]]);
+  for (let col=0; col<n; col++){
+    let piv = col;
+    for (let r=col;r<n;r++) if (Math.abs(M[r][col]) > Math.abs(M[piv][col])) piv = r;
+    if (Math.abs(M[piv][col]) < 1e-12) return null;
+    [M[col],M[piv]] = [M[piv],M[col]];
+    for (let r=0;r<n;r++) if (r !== col){
+      const f = M[r][col]/M[col][col];
+      for (let c=col;c<n+1;c++) M[r][c] -= f*M[col][c];
+    }
+  }
+  return M.map((row,i)=>row[n]/row[i]);
+}
+function multipleRegression(X, y, names, computeVif=true){
+  const n = y.length;
+  const cols = [Array(n).fill(1), ...X], k = cols.length;
+  const A = cols.map(ci => cols.map(cj => ci.reduce((a,_,r)=>a+ci[r]*cj[r],0)));
+  const b = cols.map(ci => ci.reduce((a,_,r)=>a+ci[r]*y[r],0));
+  const beta = solve(A, b);
+  if (!beta) return {error:"singular matrix (a column is a copy/combination of others)"};
+  const my = mean(y);
+  const ssRes = y.reduce((a,_,r)=>a+(y[r]-cols.reduce((s,c,j)=>s+beta[j]*c[r],0))**2,0);
+  const ssTot = y.reduce((a,v)=>a+(v-my)**2,0);
+  const r2 = ssTot ? 1-ssRes/ssTot : null;
+  const adj = (r2 !== null && n > k) ? 1-(1-r2)*(n-1)/(n-k) : null;
+  const vif = {};
+  if (computeVif){
+    names.forEach((name, idx)=>{
+      const others = X.filter((_,j)=>j!==idx);
+      if (!others.length){ vif[name] = 1; return; }
+      const sub = multipleRegression(others, X[idx], names.filter((_,j)=>j!==idx), false);
+      const r2j = sub.r_squared;
+      vif[name] = (r2j !== null && r2j !== undefined && r2j < 1) ? 1/(1-r2j) : Infinity;
+    });
+  }
+  const dfRes = n-k, mse = dfRes > 0 ? ssRes/dfRes : null;
+  const invCols = [];
+  for (let j=0;j<k;j++) invCols.push(solve(A.map(r=>[...r]), Array.from({length:k},(_,i)=>i===j?1:0)));
+  const coefDetail = {};
+  ["(Intercept)", ...names].forEach((name,i)=>{
+    const varB = (mse !== null && invCols[i]) ? invCols[i][i]*mse : null;
+    const se = (varB && varB > 0) ? Math.sqrt(varB) : null;
+    const t = se ? beta[i]/se : null;
+    const p = (t !== null) ? pFromT(t, dfRes) : null;
+    coefDetail[name] = {estimate:beta[i], std_error:se, t, p_value:p, significance:significance(p)};
+  });
+  const fStat = (mse && k > 1) ? ((ssTot-ssRes)/(k-1))/mse : null;
+  const coefficients = {}; names.forEach((name,i)=>coefficients[name]=beta[i+1]);
+  return {intercept:beta[0], coefficients, coefficient_tests:coefDetail,
+    overall_F:fStat, overall_p_value:pFromF(fStat, k-1, dfRes),
+    r_squared:r2, adjusted_r_squared:adj, vif};
+}
+function chiSquare(rows, aName, bName){
+  const pairs = rows.filter(r=>!isMissing(r[aName]) && !isMissing(r[bName]))
+                    .map(r=>[r[aName], r[bName]]);
+  const aVals = [...new Set(pairs.map(p=>p[0]))].sort();
+  const bVals = [...new Set(pairs.map(p=>p[1]))].sort();
+  if (aVals.length > 20 || bVals.length > 20)
+    return {note:"too many categories for a readable cross-tab"};
+  const table = {}; aVals.forEach(a=>{ table[a]={}; bVals.forEach(b=>table[a][b]=0); });
+  pairs.forEach(([a,b])=>table[a][b]++);
+  const n = pairs.length; let chi2 = 0, minExpected = null;
+  for (const a of aVals) for (const b of bVals){
+    const rowSum = bVals.reduce((s,x)=>s+table[a][x],0);
+    const colSum = aVals.reduce((s,x)=>s+table[x][b],0);
+    const exp = n ? rowSum*colSum/n : 0;
+    if (exp){ chi2 += (table[a][b]-exp)**2/exp;
+      minExpected = minExpected===null ? exp : Math.min(minExpected, exp); }
+  }
+  const kk = Math.min(aVals.length, bVals.length);
+  const cramers = (kk > 1 && n) ? Math.sqrt(chi2/(n*(kk-1))) : null;
+  const df = (aVals.length-1)*(bVals.length-1), p = pFromChi2(chi2, df);
+  return {cross_tab:table, chi_square:chi2, degrees_of_freedom:df, p_value:p,
+    significance:significance(p), cramers_v:cramers, n, min_expected_count:minExpected};
+}
+function groupStats(rows, cat, num){
+  const groups = {};
+  for (const r of rows){
+    if (isMissing(r[cat]) || isMissing(r[num])) continue;
+    const v = parseNumber(r[num]);
+    if (v !== null) (groups[r[cat]] = groups[r[cat]] || []).push(v);
+  }
+  const out = {};
+  for (const g of Object.keys(groups).sort()){
+    const xs = groups[g];
+    out[g] = {count:xs.length, mean:mean(xs), median:quantile(sortedCopy(xs),.5),
+      std:Math.sqrt(variance(xs)), min:Math.min(...xs), max:Math.max(...xs)};
+  }
+  const all = Object.values(groups).flat();
+  if (Object.keys(groups).length >= 2 && all.length > Object.keys(groups).length){
+    const grand = mean(all);
+    const ssB = Object.values(groups).reduce((a,xs)=>a+xs.length*(mean(xs)-grand)**2,0);
+    const ssW = Object.values(groups).reduce((a,xs)=>a+xs.reduce((s,x)=>s+(x-mean(xs))**2,0),0);
+    const dfB = Object.keys(groups).length-1, dfW = all.length-Object.keys(groups).length;
+    const f = ssW ? (ssB/dfB)/(ssW/dfW) : null;
+    const eta2 = (ssB+ssW) ? ssB/(ssB+ssW) : null;
+    const p = pFromF(f, dfB, dfW);
+    out._anova = {F:f, df_between:dfB, df_within:dfW, p_value:p,
+      significance:significance(p), eta_squared:eta2};
+  }
+  return out;
+}
+/* ===== p-values: incomplete beta / gamma (ported) ===== */
+function lgamma(x){ // Lanczos
+  const c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,
+    -176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if (x < 0.5) return Math.log(Math.PI/Math.sin(Math.PI*x)) - lgamma(1-x);
+  x -= 1; let a = c[0]; const t = x + 7.5;
+  for (let i=1;i<c.length;i++) a += c[i]/(x+i);
+  return 0.5*Math.log(2*Math.PI) + (x+0.5)*Math.log(t) - t + Math.log(a);
+}
+function betacf(a,b,x){
+  const MAXIT=200, EPS=3e-12, FPMIN=1e-300;
+  const qab=a+b, qap=a+1, qam=a-1;
+  let c=1, d=1-qab*x/qap;
+  if (Math.abs(d)<FPMIN) d=FPMIN;
+  d=1/d; let h=d;
+  for (let m=1;m<=MAXIT;m++){
+    const m2=2*m;
+    let aa=m*(b-m)*x/((qam+m2)*(a+m2));
+    d=1+aa*d; if (Math.abs(d)<FPMIN) d=FPMIN;
+    c=1+aa/c; if (Math.abs(c)<FPMIN) c=FPMIN;
+    d=1/d; h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));
+    d=1+aa*d; if (Math.abs(d)<FPMIN) d=FPMIN;
+    c=1+aa/c; if (Math.abs(c)<FPMIN) c=FPMIN;
+    d=1/d; const delta=d*c; h*=delta;
+    if (Math.abs(delta-1)<EPS) break;
+  }
+  return h;
+}
+function betainc(a,b,x){
+  if (x<=0) return 0; if (x>=1) return 1;
+  const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));
+  return x < (a+1)/(a+b+2) ? bt*betacf(a,b,x)/a : 1-bt*betacf(b,a,1-x)/b;
+}
+const pFromT=(t,df)=> df<=0?null:betainc(df/2,0.5,df/(df+t*t));
+const pFromF=(f,df1,df2)=> (f===null||f===undefined||df1<=0||df2<=0)?null:betainc(df2/2,df1/2,df2/(df2+df1*f));
+function gser(a,x){
+  let ap=a,total=1/a,delta=1/a;
+  for(let i=0;i<200;i++){ ap+=1; delta*=x/ap; total+=delta;
+    if (Math.abs(delta)<Math.abs(total)*1e-12) break; }
+  return total*Math.exp(-x+a*Math.log(x)-lgamma(a));
+}
+function gcf(a,x){
+  const FPMIN=1e-300;
+  let b=x+1-a, c=1/FPMIN, d=1/(x+1-a), h=d;
+  for(let i=1;i<=200;i++){
+    const an=-i*(i-a); b+=2; d=an*d+b;
+    if (Math.abs(d)<FPMIN) d=FPMIN;
+    c=b+an/c; if (Math.abs(c)<FPMIN) c=FPMIN;
+    d=1/d; const delta=d*c; h*=delta;
+    if (Math.abs(delta-1)<1e-12) break;
+  }
+  return Math.exp(-x+a*Math.log(x)-lgamma(a))*h;
+}
+function pFromChi2(chi2,df){
+  if (df<=0||chi2<0) return null;
+  const a=df/2,x=chi2/2;
+  if (x===0) return 1;
+  return x<a+1 ? 1-gser(a,x) : gcf(a,x);
+}
+function significance(p){
+  if (p===null||p===undefined) return "";
+  if (p<0.001) return "***"; if (p<0.01) return "**"; if (p<0.05) return "*"; return "ns";
+}
+
+/* ===== formatting ===== */
+const esc = t => String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function fmt(v, sig=4){
+  if (v===null||v===undefined||Number.isNaN(v)) return "n/a";
+  if (!Number.isFinite(v)) return v>0?"inf":"-inf";
+  return String(parseFloat(Number(v).toPrecision(sig)));
+}
+const fmtG = v => fmt(v,4);
+function fmtP(p){
+  if (p===null||p===undefined) return "n/a";
+  return p<0.001 ? p.toExponential(2) : fmt(p,3);
+}
+
+/* ===== SVG charts (viewBox, theme-aware) ===== */
+function svgOpen(w,h){ return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg" role="img" style="background:var(--chartbg);border:1px solid var(--line);border-radius:10px">`; }
+function svgHistogram(bins,title,xlabel="",w=560,h=320){
+  if (!bins.length) return "";
+  const top=Math.max(...bins.map(b=>b.count))||1, bw=(w-80)/bins.length;
+  let bars="",ticks="";
+  for(let i=0;i<6;i++){ const cv=top*i/5, y=h-65-(h-115)*i/5;
+    ticks+=`<text x="52" y="${(y+3).toFixed(1)}" font-size="10" text-anchor="end" fill="var(--muted)">${fmt(cv)}</text><line x1="57" y1="${y.toFixed(1)}" x2="${w-23}" y2="${y.toFixed(1)}" stroke="var(--grid)"/>`; }
+  bins.forEach((b,i)=>{ const bh=(h-115)*b.count/top, x=57+i*bw, y=h-65-bh;
+    bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw-3).toFixed(1)}" height="${bh.toFixed(1)}" fill="#0e7a5f"><title>${b.from}..${b.to}: ${b.count}</title></rect>`
+      +`<text x="${(x+bw/2).toFixed(1)}" y="${(y-4).toFixed(1)}" font-size="11" text-anchor="middle" fill="var(--text)">${b.count}</text>`
+      +`<text x="${x.toFixed(1)}" y="${h-48}" font-size="9" text-anchor="middle" fill="var(--muted)">${fmt(b.from)}</text>`; });
+  bars+=`<text x="${(57+bins.length*bw).toFixed(1)}" y="${h-48}" font-size="9" text-anchor="middle" fill="var(--muted)">${fmt(bins[bins.length-1].to)}</text>`;
+  return svgOpen(w,h)
+    +`<text x="${w/2}" y="24" font-size="15" font-weight="bold" text-anchor="middle" fill="var(--text)">${esc(title)}</text>`
+    +ticks+bars
+    +`<line x1="57" y1="${h-65}" x2="${w-23}" y2="${h-65}" stroke="var(--axis)"/><line x1="57" y1="40" x2="57" y2="${h-65}" stroke="var(--axis)"/>`
+    +`<text x="${w/2}" y="${h-24}" font-size="12" text-anchor="middle" fill="var(--text)">${esc(xlabel)}</text>`
+    +`<text x="16" y="${h/2}" font-size="12" text-anchor="middle" fill="var(--text)" transform="rotate(-90 16 ${h/2})">Count</text></svg>`;
+}
+function svgBars(items,title,xlabel="Count",w=560,h=320){
+  if (!items.length) return "";
+  const top=Math.max(...items.map(i=>i.count))||1, bh=(h-110)/items.length;
+  let rows="",ticks="";
+  for(let i=0;i<6;i++){ const cv=top*i/5, x=150+(w-220)*i/5;
+    ticks+=`<text x="${x.toFixed(1)}" y="${h-42}" font-size="10" text-anchor="middle" fill="var(--muted)">${fmt(cv)}</text><line x1="${x.toFixed(1)}" y1="40" x2="${x.toFixed(1)}" y2="${h-58}" stroke="var(--grid)"/>`; }
+  items.forEach((it,i)=>{ const bw=(w-220)*it.count/top, y=45+i*bh;
+    rows+=`<text x="145" y="${(y+bh/2+4).toFixed(1)}" font-size="12" text-anchor="end" fill="var(--text)">${esc(String(it.value).slice(0,18))}</text>`
+      +`<rect x="150" y="${(y+3).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bh-6).toFixed(1)}" fill="#0e7a5f"><title>${esc(it.value)}: ${it.count} (${it.percent}%)</title></rect>`
+      +`<text x="${(155+bw).toFixed(1)}" y="${(y+bh/2+4).toFixed(1)}" font-size="12" fill="var(--text)">${it.count} (${it.percent}%)</text>`; });
+  return svgOpen(w,h)
+    +`<text x="${w/2}" y="24" font-size="15" font-weight="bold" text-anchor="middle" fill="var(--text)">${esc(title)}</text>`
+    +ticks+rows
+    +`<line x1="150" y1="${h-58}" x2="${w-70}" y2="${h-58}" stroke="var(--axis)"/>`
+    +`<text x="${(150+w-70)/2}" y="${h-20}" font-size="12" text-anchor="middle" fill="var(--text)">${esc(xlabel)}</text></svg>`;
+}
+function svgScatter(xs,ys,xname,yname,w=560,h=360){
+  if (xs.length<2) return "";
+  const xlo=Math.min(...xs),xhi=Math.max(...xs),ylo=Math.min(...ys),yhi=Math.max(...ys);
+  if (xhi===xlo||yhi===ylo) return "";
+  const px=x=>55+(x-xlo)/(xhi-xlo)*(w-85), py=y=>h-55-(y-ylo)/(yhi-ylo)*(h-105);
+  let pts="";
+  xs.forEach((x,i)=>{ const y=ys[i];
+    pts+=`<circle cx="${px(x).toFixed(1)}" cy="${py(y).toFixed(1)}" r="3.5" fill="#0e7a5f" fill-opacity="0.65"><title>${esc(xname)}=${fmtG(x)}, ${esc(yname)}=${fmtG(y)}</title></circle>`;
+    if (xs.length<=30) pts+=`<text x="${(px(x)+6).toFixed(1)}" y="${(py(y)-5).toFixed(1)}" font-size="9" fill="var(--ptlabel)">(${fmtG(x)}, ${fmtG(y)})</text>`;
+  });
+  let ticks="";
+  for(let i=0;i<6;i++){ const xv=xlo+(xhi-xlo)*i/5, yv=ylo+(yhi-ylo)*i/5;
+    ticks+=`<text x="${px(xv).toFixed(1)}" y="${h-38}" font-size="10" text-anchor="middle" fill="var(--muted)">${fmt(xv)}</text>`
+      +`<text x="50" y="${(py(yv)+3).toFixed(1)}" font-size="10" text-anchor="end" fill="var(--muted)">${fmt(yv)}</text>`
+      +`<line x1="55" y1="${py(yv).toFixed(1)}" x2="${w-30}" y2="${py(yv).toFixed(1)}" stroke="var(--grid)"/>`; }
+  const reg=linreg(xs,ys), sign=reg.intercept>=0?"+":"-";
+  const formula=`${yname} = ${fmtG(reg.slope)} x ${xname} ${sign} ${fmtG(Math.abs(reg.intercept))}`
+    +(reg.r_squared!==null?`   (R² = ${reg.r_squared.toFixed(3)})`:"");
+  const line=`<line x1="${px(xlo).toFixed(1)}" y1="${py(reg.slope*xlo+reg.intercept).toFixed(1)}" x2="${px(xhi).toFixed(1)}" y2="${py(reg.slope*xhi+reg.intercept).toFixed(1)}" stroke="#c0392b" stroke-width="2"/>`;
+  return svgOpen(w,h)
+    +`<text x="${w/2}" y="24" font-size="15" font-weight="bold" text-anchor="middle" fill="var(--text)">${esc(yname)} vs ${esc(xname)}</text>`
+    +`<text x="${w/2}" y="42" font-size="12" fill="var(--red)" text-anchor="middle">${esc(formula)}</text>`
+    +ticks+line+pts
+    +`<line x1="55" y1="${h-55}" x2="${w-30}" y2="${h-55}" stroke="var(--axis)"/><line x1="55" y1="40" x2="55" y2="${h-55}" stroke="var(--axis)"/>`
+    +`<text x="${w/2}" y="${h-18}" font-size="12" text-anchor="middle" fill="var(--text)">${esc(xname)} (${fmtG(xlo)} .. ${fmtG(xhi)})</text>`
+    +`<text x="16" y="${h/2}" font-size="12" text-anchor="middle" fill="var(--text)" transform="rotate(-90 16 ${h/2})">${esc(yname)} (${fmtG(ylo)} .. ${fmtG(yhi)})</text></svg>`;
+}
+function svgBoxplot(groups,title,ylabel="",xlabel="",w=560,h=340){
+  const items=Object.entries(groups).filter(([,xs])=>xs.length);
+  if (!items.length) return "";
+  const all=items.flatMap(([,xs])=>xs), lo=Math.min(...all), hi=Math.max(...all);
+  if (hi===lo) return "";
+  const py=y=>h-70-(y-lo)/(hi-lo)*(h-120), bw=(w-95)/items.length;
+  let out="",ticks="";
+  for(let i=0;i<6;i++){ const yv=lo+(hi-lo)*i/5;
+    ticks+=`<text x="52" y="${(py(yv)+3).toFixed(1)}" font-size="10" text-anchor="end" fill="var(--muted)">${fmt(yv)}</text><line x1="57" y1="${py(yv).toFixed(1)}" x2="${w-23}" y2="${py(yv).toFixed(1)}" stroke="var(--grid)"/>`; }
+  items.forEach(([g,xs],i)=>{
+    const s=sortedCopy(xs), q1=quantile(s,.25), med=quantile(s,.5), q3=quantile(s,.75);
+    const cx=62+i*bw+bw/2;
+    out+=`<rect x="${(cx-bw*0.3).toFixed(1)}" y="${py(q3).toFixed(1)}" width="${(bw*0.6).toFixed(1)}" height="${Math.max(py(q1)-py(q3),1).toFixed(1)}" fill="#bfe3d8" stroke="#0e7a5f"><title>${esc(g)} (n=${xs.length}): min ${fmtG(s[0])}, Q1 ${fmtG(q1)}, median ${fmtG(med)}, Q3 ${fmtG(q3)}, max ${fmtG(s[s.length-1])}</title></rect>`
+      +`<line x1="${(cx-bw*0.3).toFixed(1)}" y1="${py(med).toFixed(1)}" x2="${(cx+bw*0.3).toFixed(1)}" y2="${py(med).toFixed(1)}" stroke="#0e7a5f" stroke-width="2"/>`
+      +`<line x1="${cx.toFixed(1)}" y1="${py(s[s.length-1]).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${py(s[0]).toFixed(1)}" stroke="#0e7a5f"/>`
+      +`<text x="${(cx+bw*0.32).toFixed(1)}" y="${(py(med)+3).toFixed(1)}" font-size="10" fill="var(--ptlabel)">${fmtG(med)}</text>`
+      +`<text x="${cx.toFixed(1)}" y="${h-48}" font-size="11" text-anchor="middle" fill="var(--text)">${esc(String(g).slice(0,14))}</text>`
+      +`<text x="${cx.toFixed(1)}" y="${h-34}" font-size="9" fill="var(--muted)" text-anchor="middle">n=${xs.length}</text>`;
+  });
+  return svgOpen(w,h)
+    +`<text x="${w/2}" y="24" font-size="15" font-weight="bold" text-anchor="middle" fill="var(--text)">${esc(title)}</text>`
+    +ticks+out
+    +`<line x1="57" y1="${h-70}" x2="${w-23}" y2="${h-70}" stroke="var(--axis)"/><line x1="57" y1="40" x2="57" y2="${h-70}" stroke="var(--axis)"/>`
+    +`<text x="${w/2}" y="${h-14}" font-size="12" text-anchor="middle" fill="var(--text)">${esc(xlabel)}</text>`
+    +`<text x="16" y="${h/2}" font-size="12" text-anchor="middle" fill="var(--text)" transform="rotate(-90 16 ${h/2})">${esc(ylabel)} (${fmtG(lo)} .. ${fmtG(hi)})</text></svg>`;
+}
+/* ===== rule-based interpretation (ported) ===== */
+function strength(r){ const a=Math.abs(r);
+  return a>=0.9?"very strong":a>=0.7?"strong":a>=0.5?"moderate":a>=0.3?"weak":a>=0.1?"very weak":"almost no"; }
+function pWords(p){
+  if (p===null||p===undefined) return "significance could not be tested";
+  if (p<0.001) return "highly statistically significant (p < 0.001): very unlikely to be a chance pattern";
+  if (p<0.01) return "statistically significant (p < 0.01)";
+  if (p<0.05) return "statistically significant (p < 0.05), though close to the borderline";
+  return `not statistically significant (p = ${fmt(p,3)}): this could plausibly be chance, so do not over-read it`;
+}
+function interpretNumeric(name,e){
+  const out=[`${name}: typical value (median) is ${fmtG(e.median)}, half the values lie between ${fmtG(e.q1)} and ${fmtG(e.q3)}, full range ${fmtG(e.min)} to ${fmtG(e.max)}.`];
+  if (e.mean && Math.abs(e.mean-e.median) > 0.25*e.std){
+    const side=e.mean>e.median?"above":"below";
+    out.push(`The mean (${fmtG(e.mean)}) sits well ${side} the median, so a tail of ${side==="above"?"high":"low"} values is pulling it; the median is the safer 'typical' value here.`);
+  }
+  const sk=e.skewness;
+  if (Math.abs(sk)>=1) out.push(`Distribution is strongly skewed ${sk>0?"right (long high tail)":"left (long low tail)"} (skewness ${sk.toFixed(2)}); consider a log transform before modelling.`);
+  else if (Math.abs(sk)>=0.5) out.push(`Distribution is moderately skewed ${sk>0?"right":"left"} (skewness ${sk.toFixed(2)}).`);
+  else out.push(`Distribution is roughly symmetric (skewness ${sk.toFixed(2)}).`);
+  if (e.cv_percent!==null){
+    const cv=Math.abs(e.cv_percent), level=cv<15?"low":cv<30?"moderate":"high";
+    out.push(`Relative spread is ${level}: standard deviation is ${cv.toFixed(1)}% of the mean.`);
+  }
+  if (e.outliers_iqr_count) out.push(`${e.outliers_iqr_count} outlier(s) by the 1.5xIQR rule; check whether they are real values or data errors before modelling.`);
+  return out;
+}
+function interpretCategorical(name,e){
+  const out=[`${name}: ${e.unique} distinct values.`], top=e.top[0];
+  if (top){
+    out.push(`Most common is '${top.value}' with ${top.count} of ${e.count} (${top.percent}%).`);
+    if (top.percent>=80) out.push("One category dominates (>=80%), so this column carries little information for separating cases.");
+  }
+  return out;
+}
+function interpretPair(a,b,pair,ta,tb){
+  const out=[];
+  if (ta==="numeric"&&tb==="numeric"){
+    const r=pair.pearson_r, p=pair.pearson_p_value, reg=pair["regression_"+b+"_on_"+a]||{};
+    if (r!==null&&r!==undefined){
+      const trend=r>0?`as ${a} increases, ${b} tends to increase; they rise together`
+        :r<0?`as ${a} increases, ${b} tends to decrease; they move in opposite directions`
+        :"there is no straight-line trend between them";
+      out.push(`${a} and ${b} show a ${strength(r)} relationship (r = ${r.toFixed(3)}): ${trend}. This is ${pWords(p)}.`);
+      if (Math.abs(r)>=0.7) out.push("Caution: a strong correlation does not prove that one causes the other; both may follow a third factor.");
+      const rho=pair.spearman_rho;
+      if (rho!==null&&rho!==undefined&&Math.abs(Math.abs(rho)-Math.abs(r))>0.15)
+        out.push(`Spearman rho (${rho.toFixed(3)}) differs from Pearson r (${r.toFixed(3)}), which hints the relationship may be curved rather than a straight line, or influenced by outliers.`);
+    }
+    if (reg.slope!==undefined){
+      out.push(`Reading the formula: each 1-unit increase in ${a} is associated with about ${fmtG(reg.slope)} units ${reg.slope>=0?"increase":"decrease"} in ${b}. The intercept (${fmtG(reg.intercept)}) is the predicted ${b} when ${a} = 0; ignore it if ${a} = 0 never occurs in practice.`);
+      if (reg.r_squared!==null&&reg.r_squared!==undefined)
+        out.push(`R-squared = ${reg.r_squared.toFixed(3)} means ${a} alone accounts for about ${(reg.r_squared*100).toFixed(1)}% of the variation in ${b}; the remaining ${(100-reg.r_squared*100).toFixed(1)}% comes from other factors and randomness.`);
+    }
+  } else if (pair.group_stats){
+    const gs=pair.group_stats, anova=gs._anova, means={};
+    Object.entries(gs).forEach(([g,v])=>{ if(!g.startsWith("_")) means[g]=v.mean; });
+    if (Object.keys(means).length){
+      const hi=Object.keys(means).reduce((x,y)=>means[x]>means[y]?x:y);
+      const lo=Object.keys(means).reduce((x,y)=>means[x]<means[y]?x:y);
+      const num=ta==="numeric"?a:b;
+      out.push(`Average ${num} is highest in '${hi}' (${fmtG(means[hi])}) and lowest in '${lo}' (${fmtG(means[lo])}), a gap of ${fmtG(means[hi]-means[lo])}.`);
+    }
+    if (anova){
+      if (anova.F===null) out.push("ANOVA could not be tested (no variation within groups), so treat the group gap above descriptively, not as a tested difference.");
+      else out.push(`ANOVA says the group differences are ${pWords(anova.p_value)} (F = ${anova.F.toFixed(3)}).`);
+      if (anova.eta_squared!==null&&anova.eta_squared!==undefined)
+        out.push(`Eta-squared = ${anova.eta_squared.toFixed(3)} means group membership accounts for about ${(anova.eta_squared*100).toFixed(1)}% of the variation in the numeric column.`);
+    }
+  } else if (pair.chi_square!==undefined){
+    out.push(`The association between ${a} and ${b} is ${pWords(pair.p_value)} (chi-square = ${pair.chi_square.toFixed(3)}, df = ${pair.degrees_of_freedom}).`);
+    if (pair.cramers_v!==null&&pair.cramers_v!==undefined){
+      const v=pair.cramers_v, level=v>=0.5?"strong":v>=0.3?"moderate":v>=0.1?"weak":"negligible";
+      out.push(`Cramer's V = ${v.toFixed(3)} indicates a ${level} association.`);
+    }
+    if (pair.min_expected_count!==null&&pair.min_expected_count!==undefined&&pair.min_expected_count<5)
+      out.push(`Caution: the smallest expected cell count is ${pair.min_expected_count.toFixed(1)} (< 5), so the chi-square p-value is only approximate; collect more data or merge rare categories before trusting it.`);
+  } else if (pair.change_percent!==undefined){
+    const num=ta==="numeric"?a:b;
+    const change=pair.change_percent!==null?`(${pair.change_percent.toFixed(1)}% change)`:"(percent change undefined from a starting value of 0)";
+    out.push(`Over the period ${num} moved from ${fmtG(pair.first)} to ${fmtG(pair.last)} ${change}, trending about ${fmtG(pair.trend_per_day)} units per day on average.`);
+  }
+  return out;
+}
+function interpretModel(m){
+  const out=[];
+  if (!m||m.error) return out;
+  if (m.r_squared===null||m.r_squared===undefined)
+    out.push(`The model for ${m.target} has no variation to explain (the target may be constant), so R-squared is undefined.`);
+  else{
+    const adj=(m.adjusted_r_squared!==null&&m.adjusted_r_squared!==undefined)?`, adjusted ${m.adjusted_r_squared.toFixed(3)}`:"";
+    out.push(`Together, ${m.predictors.join(", ")} account for about ${(m.r_squared*100).toFixed(1)}% of the variation in ${m.target} (R-squared = ${m.r_squared.toFixed(3)}${adj}); the model overall is ${pWords(m.overall_p_value)}.`);
+  }
+  for (const [name,d] of Object.entries(m.coefficient_tests||{})){
+    if (name==="(Intercept)") continue;
+    if (d.p_value===null||d.p_value===undefined){
+      out.push(`${name}: holding the other predictors fixed, each 1-unit increase is associated with ${fmtG(d.estimate)} units change in ${m.target}. Its significance could not be tested (for example a perfect fit leaves no residual variation), so do not read a p-value into it.`);
+      continue;
+    }
+    const sig=d.p_value<0.05, pText=d.p_value<0.001?"p < 0.001":`p = ${fmt(d.p_value,3)}`;
+    out.push(`${name}: holding the other predictors fixed, each 1-unit increase is associated with ${fmtG(d.estimate)} units change in ${m.target}. This effect is ${sig?"statistically significant":"NOT statistically significant"} (${pText})${sig?".":", so it may be noise; consider dropping it."}`);
+  }
+  for (const [name,v] of Object.entries(m.vif||{})){
+    if (v>10) out.push(`Warning: ${name} has VIF ${v.toFixed(1)} (>10), meaning it overlaps heavily with the other predictors; its coefficient is unstable. Consider removing it or a correlated partner.`);
+    else if (v>5) out.push(`Note: ${name} has VIF ${v.toFixed(1)} (>5), some overlap with other predictors.`);
+  }
+  return out;
+}
+
+/* ===== CSV parsing (quoted fields, delimiter detection) ===== */
+function detectDelimiter(text){
+  const firstLine=text.split(/\r\n|\r|\n/)[0]||"";
+  let best=",", bestN=-1;
+  for (const d of [",",";","\t","|"]){
+    let n=0,inQ=false;
+    for (const ch of firstLine){
+      if (ch==='"') inQ=!inQ;
+      else if (ch===d&&!inQ) n++;
+    }
+    if (n>bestN){ bestN=n; best=d; }
+  }
+  return best;
+}
+function parseCSV(text){
+  text=text.replace(/^\uFEFF/,"");
+  const delim=detectDelimiter(text);
+  const records=[]; let row=[], field="", inQ=false;
+  for (let i=0;i<text.length;i++){
+    const ch=text[i], next=text[i+1];
+    if (inQ){
+      if (ch==='"'&&next==='"'){ field+='"'; i++; }
+      else if (ch==='"') inQ=false;
+      else field+=ch;
+    } else if (ch==='"'&&field==="") inQ=true;
+    else if (ch===delim){ row.push(field); field=""; }
+    else if (ch==="\r"||ch==="\n"){
+      if (ch==="\r"&&next==="\n") i++;
+      row.push(field); field=""; records.push(row); row=[];
+    } else field+=ch;
+  }
+  if (field!==""||row.length){ row.push(field); records.push(row); }
+  const rows=records.filter(r=>!(r.length===1&&r[0].trim()===""));
+  if (rows.length<2) throw new Error("Need a header row plus at least one data row.");
+  let columns=rows[0].map((c,i)=>c.trim()||("column_"+(i+1)));
+  // de-duplicate header names
+  const seen={};
+  columns=columns.map(c=>{ seen[c]=(seen[c]||0)+1; return seen[c]>1?c+"_"+seen[c]:c; });
+  const data=rows.slice(1).map(r=>{
+    const o={}; columns.forEach((c,i)=>o[c]=r[i]!==undefined?r[i]:""); return o;
+  });
+  return {columns, rows:data};
+}
+
+/* ===== analysis (mirrors Python main) ===== */
+function analyse(columns, rows, targetChoice){
+  const types={}; columns.forEach(c=>types[c]=detectType(rows.map(r=>r[c])));
+  const report={rows:rows.length, columns, types, per_column:{}, pairs:{}, model:null};
+  const numericCols=columns.filter(c=>types[c]==="numeric");
+  for (const c of columns){
+    const vals=rows.map(r=>r[c]), present=vals.filter(v=>!isMissing(v));
+    const entry={type:types[c], missing:vals.length-present.length};
+    if (types[c]==="numeric")
+      Object.assign(entry, numericStats(present.map(parseNumber).filter(v=>v!==null)));
+    else if (types[c]==="categorical") Object.assign(entry, categoricalStats(present));
+    else if (types[c]==="date")
+      Object.assign(entry, dateStats(present.map(parseDate).filter(v=>v!==null)));
+    report.per_column[c]=entry;
+  }
+  for (let i=0;i<columns.length;i++) for (let j=i+1;j<columns.length;j++){
+    const a=columns[i], b=columns[j], key=a+" vs "+b, ta=types[a], tb=types[b];
+    if (ta==="numeric"&&tb==="numeric"){
+      const pairs=rows.filter(r=>!isMissing(r[a])&&!isMissing(r[b]))
+        .map(r=>[parseNumber(r[a]),parseNumber(r[b])]).filter(p=>p[0]!==null&&p[1]!==null);
+      const xs=pairs.map(p=>p[0]), ys=pairs.map(p=>p[1]);
+      const rPear=pearson(xs,ys);
+      const tStat=(rPear!==null&&Math.abs(rPear)<1&&pairs.length>2)
+        ? rPear*Math.sqrt((pairs.length-2)/(1-rPear**2)) : null;
+      const pPear=tStat!==null?pFromT(tStat,pairs.length-2):null;
+      report.pairs[key]={n:pairs.length, pearson_r:rPear, pearson_p_value:pPear,
+        significance:significance(pPear), spearman_rho:pearson(ranks(xs),ranks(ys)),
+        covariance:pairs.length>1
+          ? pairs.reduce((s,p)=>s+(p[0]-mean(xs))*(p[1]-mean(ys)),0)/(pairs.length-1) : null};
+      report.pairs[key]["regression_"+b+"_on_"+a]=linreg(xs,ys);
+    } else if ((ta==="numeric"&&tb==="categorical")||(ta==="categorical"&&tb==="numeric")){
+      const cat=ta==="categorical"?a:b, num=ta==="categorical"?b:a;
+      report.pairs[key]={group_stats:groupStats(rows,cat,num)};
+    } else if (ta==="categorical"&&tb==="categorical"){
+      report.pairs[key]=chiSquare(rows,a,b);
+    } else if ((ta==="date"&&tb==="numeric")||(ta==="numeric"&&tb==="date")){
+      const dcol=ta==="date"?a:b, ncol=ta==="date"?b:a;
+      const pts=rows.filter(r=>!isMissing(r[dcol])&&!isMissing(r[ncol]))
+        .map(r=>[parseDate(r[dcol]),parseNumber(r[ncol])])
+        .filter(p=>p[0]&&p[1]!==null).sort((x,y)=>x[0]-y[0]);
+      if (pts.length>=2){
+        const vals=pts.map(p=>p[1]), days=pts.map(p=>Math.round((p[0]-pts[0][0])/86400000));
+        report.pairs[key]={n:pts.length, first:vals[0], last:vals[vals.length-1],
+          change_percent:vals[0]?(vals[vals.length-1]-vals[0])/vals[0]*100:null,
+          trend_per_day:linreg(days,vals).slope,
+          moving_average_last_3:mean(vals.slice(-3))};
+      }
+    }
+  }
+  const target=(targetChoice&&types[targetChoice]==="numeric")?targetChoice
+    :(numericCols.length>=2?numericCols[numericCols.length-1]:null);
+  if (target){
+    const predictors=numericCols.filter(c=>c!==target);
+    if (predictors.length){
+      const clean=rows.filter(r=>[...predictors,target].every(c=>!isMissing(r[c])));
+      const X=predictors.map(c=>clean.map(r=>parseNumber(r[c])));
+      const y=clean.map(r=>parseNumber(r[target]));
+      if (y.length>predictors.length+1)
+        report.model={target, predictors, n:y.length, ...multipleRegression(X,y,predictors)};
+    }
+  }
+  if (numericCols.length>=2){
+    const matrix={};
+    for (const a of numericCols){ matrix[a]={};
+      for (const b of numericCols){
+        const pairs=rows.filter(r=>!isMissing(r[a])&&!isMissing(r[b]))
+          .map(r=>[parseNumber(r[a]),parseNumber(r[b])]).filter(p=>p[0]!==null&&p[1]!==null);
+        matrix[a][b]=pearson(pairs.map(p=>p[0]),pairs.map(p=>p[1]));
+      }
+    }
+    report.correlation_matrix=matrix;
+  }
+  const lines=[];
+  for (const c of columns){
+    const e=report.per_column[c];
+    if (e.type==="numeric") lines.push(...interpretNumeric(c,e));
+    else if (e.type==="categorical") lines.push(...interpretCategorical(c,e));
+    if (e.missing) lines.push(`${c} has ${e.missing} missing value(s) (${(e.missing/report.rows*100).toFixed(1)}% of rows); statistics for it use the remaining rows only.`);
+  }
+  for (let i=0;i<columns.length;i++) for (let j=i+1;j<columns.length;j++){
+    const a=columns[i],b=columns[j],pair=report.pairs[a+" vs "+b];
+    if (pair) lines.push(...interpretPair(a,b,pair,types[a],types[b]));
+  }
+  lines.push(...interpretModel(report.model));
+  report.interpretation=lines;
+  return report;
+}
+/* ===== rendering ===== */
+function kv(items){
+  return `<div class="kv">`+items.map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")+`</div>`;
+}
+function renderReport(report, rows, name, totalColumns){
+  const {columns, types}=report;
+  const numericCols=columns.filter(c=>types[c]==="numeric");
+  const catCols=columns.filter(c=>types[c]==="categorical");
+  const colText=(totalColumns&&totalColumns!==columns.length)
+    ? `${columns.length} of ${totalColumns} columns selected`
+    : `${columns.length} columns`;
+  let h=`<section class="card"><h2>${esc(name)}</h2>`
+    +`<p>${report.rows} rows, ${colText}. `
+    +columns.map(c=>`${esc(c)} <span class="pill">${types[c]}</span>`).join(" ")+`</p></section>`;
+
+  for (const c of columns){
+    const e=report.per_column[c];
+    h+=`<section class="card"><h2>${esc(c)} <span class="pill">${e.type}</span></h2>`
+      +`<p class="small">missing: ${e.missing}</p>`;
+    if (e.type==="numeric"){
+      h+=svgHistogram(e.histogram_10_bins, c+" distribution", c);
+      h+=kv([["count",e.count],["mean",fmtG(e.mean)],["median",fmtG(e.median)],
+        ["mode",fmtG(e.mode)+" (x"+e.mode_count+")"],["min",fmtG(e.min)],["max",fmtG(e.max)],
+        ["range",fmtG(e.range)],["Q1",fmtG(e.q1)],["Q3",fmtG(e.q3)],["IQR",fmtG(e.iqr)],
+        ["variance",fmtG(e.variance)],["std dev",fmtG(e.std)],
+        ["CV %",e.cv_percent===null?"n/a":fmtG(e.cv_percent)],
+        ["skewness",fmtG(e.skewness)],["kurtosis (excess)",fmtG(e.kurtosis_excess)],
+        ["p5",fmtG(e.p5)],["p95",fmtG(e.p95)],["outliers (IQR)",e.outliers_iqr_count]]);
+    } else if (e.type==="categorical"){
+      h+=svgBars(e.top, c+" frequencies");
+      h+=kv([["count",e.count],["unique",e.unique],["entropy (bits)",fmtG(e.entropy_bits)]]);
+      h+=`<div class="tablewrap"><table><tr><th>value</th><th>count</th><th>%</th></tr>`
+        +e.top.map(t=>`<tr><td>${esc(t.value)}</td><td>${t.count}</td><td>${t.percent}</td></tr>`).join("")
+        +`</table></div>`;
+    } else if (e.type==="date"){
+      h+=kv([["count",e.count],["from",String(e.min).slice(0,10)],["to",String(e.max).slice(0,10)],
+        ["span (days)",e.span_days],["median gap (days)",fmtG(e.median_gap_days)]]);
+      h+=`<p class="small">by month: ${esc(Object.entries(e.by_month).map(([k,v])=>k+": "+v).join(", "))}<br>`
+        +`by weekday: ${esc(Object.entries(e.by_weekday).map(([k,v])=>k+": "+v).join(", "))}</p>`;
+    } else h+=`<p class="small">No usable values.</p>`;
+    h+=`</section>`;
+  }
+
+  // pairs
+  for (let i=0;i<numericCols.length;i++) for (let j=i+1;j<numericCols.length;j++){
+    const a=numericCols[i], b=numericCols[j], pair=report.pairs[a+" vs "+b];
+    if (!pair) continue;
+    const pairs=rows.filter(r=>!isMissing(r[a])&&!isMissing(r[b]))
+      .map(r=>[parseNumber(r[a]),parseNumber(r[b])]).filter(p=>p[0]!==null&&p[1]!==null);
+    const reg=pair["regression_"+b+"_on_"+a]||{};
+    const sign=reg.intercept>=0?"+":"-";
+    h+=`<section class="card"><h2>${esc(b)} vs ${esc(a)}</h2>`
+      +svgScatter(pairs.map(p=>p[0]),pairs.map(p=>p[1]),a,b)
+      +`<p class="formula">Regression: ${esc(b)} = ${fmtG(reg.slope)} x ${esc(a)} ${sign} ${fmtG(Math.abs(reg.intercept))} (R² = ${reg.r_squared===null?"n/a":reg.r_squared.toFixed(3)})</p>`
+      +kv([["n",pair.n],["Pearson r",pair.pearson_r===null?"n/a":pair.pearson_r.toFixed(3)],
+        ["p-value",fmtP(pair.pearson_p_value)+" "+pair.significance],
+        ["Spearman rho",pair.spearman_rho===null?"n/a":pair.spearman_rho.toFixed(3)],
+        ["covariance",fmtG(pair.covariance)]])
+      +`</section>`;
+  }
+  for (const cat of catCols) for (const num of numericCols){
+    const key=columns.indexOf(cat)<columns.indexOf(num)?cat+" vs "+num:num+" vs "+cat;
+    const pair=report.pairs[key]; if (!pair||!pair.group_stats) continue;
+    const groups={};
+    for (const r of rows){
+      if (isMissing(r[cat])||isMissing(r[num])) continue;
+      const v=parseNumber(r[num]);
+      if (v!==null) (groups[r[cat]]=groups[r[cat]]||[]).push(v);
+    }
+    const gs=pair.group_stats, anova=gs._anova;
+    h+=`<section class="card"><h2>${esc(num)} by ${esc(cat)}</h2>`;
+    if (Object.keys(groups).length>=2&&Object.keys(groups).length<=12)
+      h+=svgBoxplot(groups, num+" by "+cat, num, cat);
+    h+=`<div class="tablewrap"><table><tr><th>${esc(cat)}</th><th>n</th><th>mean</th><th>median</th><th>std</th><th>min</th><th>max</th></tr>`
+      +Object.entries(gs).filter(([g])=>!g.startsWith("_"))
+        .map(([g,v])=>`<tr><td>${esc(g)}</td><td>${v.count}</td><td>${fmtG(v.mean)}</td><td>${fmtG(v.median)}</td><td>${fmtG(v.std)}</td><td>${fmtG(v.min)}</td><td>${fmtG(v.max)}</td></tr>`).join("")
+      +`</table></div>`;
+    if (anova) h+=`<p>ANOVA F = ${anova.F===null?"n/a":anova.F.toFixed(3)} (df ${anova.df_between}, ${anova.df_within}), `
+      +`p = ${fmtP(anova.p_value)} ${anova.significance}, eta-squared = ${anova.eta_squared===null?"n/a":anova.eta_squared.toFixed(3)}</p>`;
+    h+=`</section>`;
+  }
+  for (let i=0;i<catCols.length;i++) for (let j=i+1;j<catCols.length;j++){
+    const a=catCols[i], b=catCols[j];
+    const key=columns.indexOf(a)<columns.indexOf(b)?a+" vs "+b:b+" vs "+a;
+    const pair=report.pairs[key]; if (!pair) continue;
+    h+=`<section class="card"><h2>${esc(a)} vs ${esc(b)}</h2>`;
+    if (pair.note) h+=`<p class="small">${esc(pair.note)}</p>`;
+    else{
+      const bVals=Object.keys(Object.values(pair.cross_tab)[0]||{});
+      h+=`<div class="tablewrap"><table><tr><th>${esc(a)} \\ ${esc(b)}</th>`
+        +bVals.map(v=>`<th>${esc(v)}</th>`).join("")+`</tr>`
+        +Object.entries(pair.cross_tab).map(([av,row])=>
+          `<tr><td>${esc(av)}</td>`+bVals.map(bv=>`<td>${row[bv]}</td>`).join("")+`</tr>`).join("")
+        +`</table></div>`
+        +kv([["n",pair.n],["chi-square",pair.chi_square.toFixed(3)],["df",pair.degrees_of_freedom],
+          ["p-value",fmtP(pair.p_value)+" "+pair.significance],
+          ["Cramer's V",pair.cramers_v===null?"n/a":pair.cramers_v.toFixed(3)],
+          ["min expected",fmtG(pair.min_expected_count)]]);
+    }
+    h+=`</section>`;
+  }
+  // date vs numeric
+  for (const [key,pair] of Object.entries(report.pairs)){
+    if (pair.change_percent===undefined) continue;
+    h+=`<section class="card"><h2>${esc(key)}</h2>`
+      +kv([["n",pair.n],["first",fmtG(pair.first)],["last",fmtG(pair.last)],
+        ["change %",pair.change_percent===null?"n/a":pair.change_percent.toFixed(1)],
+        ["trend / day",fmtG(pair.trend_per_day)],
+        ["moving avg (last 3)",fmtG(pair.moving_average_last_3)]])
+      +`</section>`;
+  }
+
+  if (report.correlation_matrix){
+    h+=`<section class="card"><h2>Correlation matrix</h2><div class="tablewrap"><table><tr><th></th>`
+      +numericCols.map(c=>`<th>${esc(c)}</th>`).join("")+`</tr>`
+      +numericCols.map(a=>`<tr><td>${esc(a)}</td>`
+        +numericCols.map(b=>{ const v=report.correlation_matrix[a][b];
+          return `<td>${v===null?"-":v.toFixed(3)}</td>`; }).join("")+`</tr>`).join("")
+      +`</table></div></section>`;
+  }
+
+  if (report.model){
+    const m=report.model;
+    h+=`<section class="card"><h2>Multiple regression: ${esc(m.target)}</h2>`;
+    if (m.error) h+=`<p class="err">Not fitted: ${esc(m.error)}</p>`;
+    else{
+      const terms=m.predictors.map(n=>
+        `${m.coefficients[n]>=0?"+":"-"} ${fmtG(Math.abs(m.coefficients[n]))} x ${esc(n)}`).join(" ");
+      h+=`<p class="formula">${esc(m.target)} = ${fmtG(m.intercept)} ${terms}</p>`
+        +kv([["n",m.n],["R-squared",m.r_squared===null?"n/a":m.r_squared.toFixed(3)],
+          ["adjusted R²",m.adjusted_r_squared===null?"n/a":m.adjusted_r_squared.toFixed(3)],
+          ["overall F",fmtG(m.overall_F)],["overall p",fmtP(m.overall_p_value)]])
+        +`<div class="tablewrap"><table><tr><th>term</th><th>estimate</th><th>SE</th><th>t</th><th>p</th><th></th><th>VIF</th></tr>`
+        +Object.entries(m.coefficient_tests).map(([name,d])=>
+          `<tr><td>${esc(name)}</td><td>${fmtG(d.estimate)}</td><td>${fmtG(d.std_error)}</td>`
+          +`<td>${d.t===null?"n/a":d.t.toFixed(3)}</td><td>${fmtP(d.p_value)}</td><td>${d.significance}</td>`
+          +`<td>${m.vif[name]===undefined?"":fmtG(m.vif[name])}</td></tr>`).join("")
+        +`</table></div>`;
+    }
+    h+=`</section>`;
+  }
+
+  h+=`<section class="card"><h2>Interpretation (rule-based, offline)</h2><ul class="interp">`
+    +report.interpretation.map(l=>`<li>${esc(l)}</li>`).join("")
+    +`</ul></section>`;
+  return h;
+}
+
+/* ===== samples ===== */
+function sampleWomen(){
+  return "height,weight\n58,115\n59,117\n60,120\n61,123\n62,126\n63,129\n64,132\n65,135\n66,139\n67,142\n68,146\n69,150\n70,154\n71,159\n72,164\n";
+}
+function sampleSales(){
+  // deterministic pseudo-random (seeded LCG), same shape as the Python sample
+  let seed=7;
+  const rnd=()=>{ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; };
+  const cities=["Muscat","Salalah","Sohar","Nizwa"];
+  let out="date,city,temperature,humidity,sales\n";
+  for (let i=0;i<60;i++){
+    const temp=+(22+rnd()*16).toFixed(1), hum=Math.round(30+rnd()*50);
+    const sales=+(50+temp*3-hum*0.4+(rnd()*20-10)).toFixed(1);
+    out+=`2026-11-${String(i%28+1).padStart(2,"0")},${cities[Math.floor(rnd()*4)]},${temp},${hum},${sales}\n`;
+  }
+  return out;
+}
+function sampleIris(){
+  // small iris-like synthetic set: 3 species x 12, deterministic
+  let seed=42;
+  const rnd=()=>{ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; };
+  const base={setosa:[5.0,3.4,1.5,0.2],versicolor:[5.9,2.8,4.3,1.3],virginica:[6.6,3.0,5.6,2.0]};
+  let out="Sepal.Length,Sepal.Width,Petal.Length,Petal.Width,Species\n";
+  for (const [sp,mu] of Object.entries(base))
+    for (let i=0;i<12;i++)
+      out+=mu.map(v=>(v+(rnd()-0.5)*0.6).toFixed(1)).join(",")+","+sp+"\n";
+  return out;
+}
+const SAMPLES={women:["women.csv (R dataset)",sampleWomen],
+  sales:["sales sample (synthetic)",sampleSales],
+  iris:["iris-like mini (synthetic)",sampleIris]};
+
+/* ===== UI wiring ===== */
+let current=null; // {columns, rows, name, report, types, selected:Set}
+const $=id=>document.getElementById(id);
+function showError(msg){ $("error").textContent=msg||""; }
+function selectedColumns(){
+  return current ? current.columns.filter(c=>current.selected.has(c)) : [];
+}
+function renderColumnPicker(){
+  $("columnPicker").innerHTML=current.columns.map((c,i)=>{
+    const missing=current.rows.reduce((n,r)=>n+(isMissing(r[c])?1:0),0);
+    const on=current.selected.has(c);
+    return `<label class="${on?"":"off"}"><input type="checkbox" data-col-index="${i}"${on?" checked":""}>`
+      +`<span>${esc(c)}</span><span class="meta">${current.types[c]}${missing?" · "+missing+" missing":""}</span></label>`;
+  }).join("");
+}
+function renderPreview(){
+  const choice=$("previewRows").value;
+  const limit=choice==="all"?current.rows.length:Math.min(Number(choice),current.rows.length);
+  const head=`<tr><th class="rownum">#</th>`+current.columns.map((c,i)=>{
+    const on=current.selected.has(c);
+    return `<th class="${on?"":"excluded"}"><label><input type="checkbox" data-col-index="${i}"${on?" checked":""}>`
+      +`<span>${esc(c)}</span></label></th>`;
+  }).join("")+`</tr>`;
+  const body=current.rows.slice(0,limit).map((r,i)=>
+    `<tr><td class="rownum">${i+1}</td>`+current.columns.map(c=>{
+      const v=r[c];
+      const shown=isMissing(v)?"—":String(v);
+      return `<td class="${current.selected.has(c)?"":"excluded"}" title="${esc(shown)}">${esc(shown)}</td>`;
+    }).join("")+`</tr>`).join("");
+  $("previewWrap").innerHTML=`<table><thead>${head}</thead><tbody>${body}</tbody></table>`;
+  $("previewNote").textContent=limit<current.rows.length
+    ? `Showing the first ${limit} of ${current.rows.length} rows. Scroll sideways to see all ${current.columns.length} columns.`
+    : `Showing all ${current.rows.length} rows. Scroll sideways to see all ${current.columns.length} columns.`;
+}
+function syncTarget(){
+  const previous=$("target").value;
+  const numeric=selectedColumns().filter(c=>current.types[c]==="numeric");
+  const sel=$("target");
+  sel.innerHTML=numeric.length
+    ? numeric.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("")
+    : `<option value="">(no numeric column selected)</option>`;
+  if (numeric.length)
+    sel.value=numeric.includes(previous)?previous:numeric[numeric.length-1];
+}
+function onSelectionChange(){
+  renderColumnPicker();
+  renderPreview();
+  syncTarget();
+  const chosen=selectedColumns();
+  $("selectionMsg").textContent=chosen.length
+    ? `Analysing ${chosen.length} of ${current.columns.length} columns: ${chosen.join(", ")}`
+    : "No columns selected. Tick at least one column to run the analysis.";
+  rerun();
+}
+function setSelection(keep){
+  if (!current) return;
+  current.selected=new Set(current.columns.filter(c=>keep(c)));
+  onSelectionChange();
+}
+function saveState(){
+  // Keep data + choices in sessionStorage (this tab only, never sent
+  // anywhere) so the page can reload itself to get a fresh download
+  // allowance from Chrome without losing the user's work.
+  if (!current) return;
+  try{
+    sessionStorage.setItem("statsAppState",JSON.stringify({
+      name:current.name, text:current.text,
+      selected:[...current.selected], target:$("target").value,
+      previewRows:$("previewRows").value}));
+  }catch(e){ /* too large for storage: reload will start from sample */ }
+}
+function run(name, text, restore){
+  try{
+    const {columns, rows}=parseCSV(text);
+    const types={}; columns.forEach(c=>types[c]=detectType(rows.map(r=>r[c])));
+    const selected=(restore&&Array.isArray(restore.selected))
+      ? new Set(columns.filter(c=>restore.selected.includes(c)))
+      : new Set(columns);
+    current={columns, rows, name, text, report:null, types, selected};
+    $("dataSummary").textContent=`${name}: ${rows.length} rows, ${columns.length} columns.`
+      +(restore?" Restored after reload, with your column choices kept."
+               :" All columns are selected to start.");
+    if (restore&&restore.previewRows) $("previewRows").value=restore.previewRows;
+    $("previewCard").hidden=false;
+    $("controls").hidden=false;
+    showError("");
+    onSelectionChange();
+    if (restore&&restore.target&&selected.has(restore.target)
+        &&types[restore.target]==="numeric"){
+      $("target").value=restore.target;
+      rerun();
+    }
+    if (!restore) $("previewCard").scrollIntoView({behavior:"smooth", block:"start"});
+  }catch(err){ showError("Could not analyse: "+err.message); }
+}
+function rerun(){
+  if (!current) return;
+  const chosen=selectedColumns();
+  if (!chosen.length){
+    current.report=null;
+    $("results").innerHTML=`<section class="card"><h2>No columns selected</h2>`
+      +`<p>Tick at least one column in step 2 and the analysis will appear here.</p></section>`;
+    return;
+  }
+  const target=$("target").value||null;
+  current.report=analyse(chosen, current.rows, target);
+  $("results").innerHTML=renderReport(current.report, current.rows, current.name, current.columns.length);
+  if (!downloadCount) $("copyMsg").textContent="";
+  prepareDownload();
+  saveState();
+}
+let downloadUrl=null, downloadCount=0;
+function reportFilename(){
+  // A fresh filename on every download: mobile Chrome can silently
+  // ignore a repeat download of the same name from the same page
+  // (it opens/keeps the earlier copy instead of downloading again).
+  const d=new Date(), p=n=>String(n).padStart(2,"0");
+  const stamp=d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())
+    +"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());
+  return current.name.replace(/\.[^.]*$/,"")+"-report-"+stamp+".html";
+}
+function buildReportHTML(){
+  const css=document.querySelector("style").textContent;
+  return "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'>"
+    +"<meta name='viewport' content='width=device-width, initial-scale=1'>"
+    +"<title>Statistics: "+esc(current.name)+"</title><style>"+css+"</style></head>"
+    +"<body><div class='wrap'><header><h1>Stats <span class='accent'>Report</span></h1>"
+    +"<p class='ver'>Version "+VERSION+" · generated offline</p></header>"
+    +$("results").innerHTML+"</div></body></html>";
+}
+function prepareDownload(){
+  // Prepare a real link the user taps directly, and refresh it on
+  // pointerdown (just before the tap lands) so every tap downloads a
+  // fresh blob URL under a fresh filename. Script-clicked links and
+  // repeat downloads of the same blob/name are both things mobile
+  // Chrome can allow once and then silently ignore.
+  if (!current||!current.report) return;
+  const blob=new Blob([buildReportHTML()],{type:"text/html"});
+  const old=downloadUrl;
+  downloadUrl=URL.createObjectURL(blob);
+  const a=$("downloadBtn");
+  a.href=downloadUrl;
+  a.download=reportFilename();
+  $("openBtn").href=downloadUrl;
+  if (old) setTimeout(()=>URL.revokeObjectURL(old),60000);
+  const shareBtn=$("shareBtn");
+  let canShare=false;
+  try{
+    canShare=!!(navigator.canShare&&navigator.share
+      &&navigator.canShare({files:[new File([blob],reportFilename(),{type:"text/html"})]}));
+  }catch(e){ canShare=false; }
+  shareBtn.hidden=!canShare;
+}
+$("pickBtn").addEventListener("click",()=>$("fileInput").click());
+$("fileInput").addEventListener("change",e=>{
+  const f=e.target.files[0]; e.target.value=""; if (!f) return;
+  f.text().then(t=>run(f.name,t)).catch(err=>showError("Could not read file: "+err.message));
+});
+const drop=$("drop");
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over");}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over");}));
+drop.addEventListener("drop",e=>{
+  const f=e.dataTransfer.files[0]; if (!f) return;
+  f.text().then(t=>run(f.name,t)).catch(err=>showError("Could not read file: "+err.message));
+});
+document.querySelectorAll("[data-sample]").forEach(btn=>
+  btn.addEventListener("click",()=>{
+    const [name,fn]=SAMPLES[btn.dataset.sample];
+    $("paste").value=fn();
+    run(name, fn());
+  }));
+$("pasteBtn").addEventListener("click",()=>{
+  const t=$("paste").value.trim();
+  if (!t){ showError("Paste some CSV text first, or load a sample."); return; }
+  run("pasted data", t);
+});
+$("target").addEventListener("change",rerun);
+function columnToggle(e){
+  const box=e.target.closest("input[type=checkbox][data-col-index]");
+  if (!box||!current) return;
+  const col=current.columns[Number(box.dataset.colIndex)];
+  if (box.checked) current.selected.add(col); else current.selected.delete(col);
+  onSelectionChange();
+}
+$("columnPicker").addEventListener("change",columnToggle);
+$("previewWrap").addEventListener("change",columnToggle);
+$("previewRows").addEventListener("change",()=>{ if (current) renderPreview(); });
+$("selectAllBtn").addEventListener("click",()=>setSelection(()=>true));
+$("selectNoneBtn").addEventListener("click",()=>setSelection(()=>false));
+$("numericOnlyBtn").addEventListener("click",()=>setSelection(c=>current.types[c]==="numeric"));
+$("copyBtn").addEventListener("click",async()=>{
+  if (!current||!current.report) return;
+  const text="Interpretation — "+current.name+"\n\n"
+    +current.report.interpretation.map(l=>"- "+l).join("\n");
+  try{ await navigator.clipboard.writeText(text); $("copyMsg").textContent="Interpretation copied."; }
+  catch(e){
+    const ta=document.createElement("textarea");
+    ta.value=text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); $("copyMsg").textContent="Interpretation copied."; }
+    catch(e2){ $("copyMsg").textContent="Copy failed; long-press the interpretation text to copy manually."; }
+    ta.remove();
+  }
+});
+$("downloadBtn").addEventListener("pointerdown",()=>{
+  // Refresh href + filename before the click lands, so this tap is a
+  // brand-new download, not a repeat of the previous blob/name.
+  if (!downloadCount||multiDownloadOk()) prepareDownload();
+});
+function multiDownloadOk(){
+  try{ return localStorage.getItem("statsMultiDownload")==="1"; }
+  catch(e){ return false; }
+}
+$("downloadBtn").addEventListener("click",e=>{
+  if (downloadCount>=1&&!multiDownloadOk()){
+    // Chrome has used up this page's one download and will silently
+    // block this tap. Reload instead: state is restored from
+    // sessionStorage and the fresh page may download once more.
+    e.preventDefault();
+    saveState();
+    $("copyMsg").textContent="Reloading with your data kept, so Chrome allows another download…";
+    setTimeout(()=>location.reload(),350);
+    return;
+  }
+  downloadCount++;
+  $("downloadNotice").hidden=false;
+  if (current&&current.report)
+    $("copyMsg").textContent="Download started: "+$("downloadBtn").download
+      +" — check Chrome's downloads (⋮ menu → Downloads) if no prompt appears.";
+});
+$("allowMultiBtn").addEventListener("click",()=>{
+  try{ localStorage.setItem("statsMultiDownload","1"); }catch(e){}
+  $("downloadNotice").hidden=true;
+  $("copyMsg").textContent="Noted: Download will now work repeatedly without reloading.";
+});
+$("openBtn").addEventListener("pointerdown",()=>prepareDownload());
+$("shareBtn").addEventListener("click",async()=>{
+  if (!current||!current.report) return;
+  const file=new File([buildReportHTML()],reportFilename(),{type:"text/html"});
+  try{
+    await navigator.share({files:[file],title:"Statistics: "+current.name});
+  }catch(e){
+    if (e&&e.name!=="AbortError")
+      $("copyMsg").textContent="Share failed ("+(e.message||e)+"). Use Download report HTML instead.";
+  }
+});
+// Restore after a download reload, else start with the women sample
+(function(){
+  let saved=null;
+  try{ saved=JSON.parse(sessionStorage.getItem("statsAppState")||"null"); }
+  catch(e){ saved=null; }
+  if (saved&&saved.text) run(saved.name||"restored data", saved.text, saved);
+  else run(SAMPLES.women[0], sampleWomen());
+})();
+</script>
+</body>
+</html>

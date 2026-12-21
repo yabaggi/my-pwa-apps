@@ -1,424 +1,129 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e7a5f">
-<title>Stats Report</title>
+<title>Stats Report — statistics for any CSV, on your phone</title>
+<meta name="description" content="Automatic statistics for any CSV, fully offline on your phone: per-column stats, correlations with p-values, ANOVA, chi-square, multiple regression, charts and plain-English interpretation. Your data never leaves your device.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Stats Report — statistics for any CSV, on your phone">
+<meta property="og:description" content="1 column describes, 2 relate, 3+ model. Offline, no libraries, your data never leaves your device.">
 <style>
-:root{--bg:#f6f8f7;--fg:#1b2420;--card:#fff;--bd:#dde5e1;--ac:#0e7a5f;--mut:#6b7a74}
-@media(prefers-color-scheme:dark){:root{--bg:#121816;--fg:#e6eeea;--card:#1b2420;--bd:#2c3a34;--mut:#93a39b}}
+:root{--bg:#f6f4ef;--card:#fff;--text:#1d2430;--muted:#667085;--line:#e3ded2;
+--brand:#0e7a5f;--brand2:#0a5c48;--soft:#e8f4f0}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1b212b;--text:#e8ecf2;
+--muted:#9aa4b2;--line:#2c3542;--brand:#2fbf9b;--brand2:#25a583;--soft:#173129}}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.55 system-ui,sans-serif;background:var(--bg);color:var(--fg);padding:12px;max-width:720px;margin:auto}
-h1{font-size:20px;margin:4px 0 2px}h2{font-size:16px;margin:18px 0 8px;color:var(--ac)}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px 0}
-.sub{color:var(--mut);font-size:12px}
-button,select,input[type=file]{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--fg);max-width:100%}
-button{background:var(--ac);color:#fff;border:0;font-weight:600}
-button.alt{background:var(--card);color:var(--fg);border:1px solid var(--bd)}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
-details{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin:8px 0;padding:8px 12px}
-summary{font-weight:600;cursor:pointer}
-table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:3px 6px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top;word-break:break-word}
-.tw{overflow-x:auto}
-pre{white-space:pre-wrap;word-break:break-word;font-size:12px;margin:6px 0}
-li{margin:5px 0}svg{max-width:100%;height:auto;display:block;margin:8px 0}
-.err{color:#c0392b}
-</style>    <link rel="manifest" href="/stats-report/manifest.json">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <link rel="apple-touch-icon" href="/stats-report/icons/icon-192x192.png">
-</head><body>
-<h1>Stats Report</h1>
-<div class="sub">Automatic statistics for any CSV, fully offline. Version <span id="ver"></span></div>
-<div class="card">
-<input type="file" id="file" accept=".csv,.txt,text/csv">
-<div class="row">
-<label>Target: <select id="target"><option value="">auto</option></select></label>
-<button id="run">Run</button>
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+background:var(--bg);color:var(--text);line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 48px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
+.logo{font-weight:900;font-size:20px}
+.logo .accent{color:var(--brand)}
+nav a{color:var(--brand);font-weight:700;text-decoration:none}
+.hero{text-align:center;padding:44px 0 30px}
+.kicker{display:inline-block;background:var(--soft);color:var(--brand);
+border:1px solid var(--line);border-radius:99px;padding:3px 14px;
+font-size:13.5px;font-weight:700;margin-bottom:16px}
+.hero h1{font-size:clamp(32px,7.5vw,52px);line-height:1.2;margin:0 0 14px}
+.hero h1 .accent{color:var(--brand)}
+.lead{font-size:clamp(16.5px,3.4vw,20px);color:var(--muted);
+max-width:600px;margin:0 auto 26px}
+.cta{display:inline-block;background:var(--brand);color:#fff;border-radius:99px;
+padding:15px 34px;font-size:18px;font-weight:800;text-decoration:none}
+.cta:active{background:var(--brand2)}
+.small{color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+gap:10px;margin:30px 0 6px}
+.stats div{background:var(--card);border:1px solid var(--line);
+border-radius:14px;padding:14px 10px;text-align:center}
+.stats b{display:block;font-size:21px;color:var(--brand)}
+.stats span{color:var(--muted);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+padding:18px;margin:14px 0}
+.card h2{margin:0 0 10px;font-size:21px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.feat{background:var(--soft);border-radius:14px;padding:14px}
+.feat h3{margin:0 0 6px;font-size:16.5px}
+.feat p{margin:0;color:var(--muted);font-size:14.5px}
+ol.steps{margin:6px 0;padding-left:22px}
+ol.steps li{margin:8px 0}
+.formula{background:var(--soft);border-radius:12px;padding:12px 14px;
+font-family:ui-monospace,Menlo,monospace;font-size:14.5px;overflow-wrap:anywhere}
+.center{text-align:center}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:20px 0 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<span class="logo">Stats <span class="accent">Report</span></span>
+<a href="app.html">Open the app →</a>
+</nav>
+
+<section class="hero">
+<span class="kicker">Offline · no libraries · your data never leaves this device</span>
+<h1>What do your numbers <span class="accent">actually say?</span></h1>
+<p class="lead">Drop in any CSV and get the full statistical picture on your
+phone — summaries, relationships, models, charts, and a plain-English
+interpretation. <b>1 column describes, 2 relate, 3+ model.</b></p>
+<a class="cta" href="app.html">Analyse my CSV</a>
+<p class="small">Starts with R's <i>women</i> dataset already analysed, so you can see it work before loading your own file.</p>
+<div class="stats">
+<div><b>Any CSV</b><span>file, paste, or sample</span></div>
+<div><b>p-values</b><span>correlation, ANOVA, χ², regression</span></div>
+<div><b>Charts</b><span>labelled, phone-sized SVG</span></div>
+<div><b>Offline</b><span>rule-based, no AI, no internet</span></div>
 </div>
-<div class="row" id="tools" hidden>
-<button class="alt" id="cj">Copy JSON</button>
-<button class="alt" id="dj">Download JSON</button>
-<button class="alt" id="dh">Download HTML report</button>
+</section>
+
+<section class="card">
+<h2>What it computes</h2>
+<div class="grid">
+<div class="feat"><h3>📊 Each column</h3>
+<p>Mean, median, quartiles, spread, skewness, outliers, histograms;
+frequencies for categories; range and rhythm for dates. You choose
+which columns to include after previewing the data.</p></div>
+<div class="feat"><h3>🔗 Every pair</h3>
+<p>Pearson and Spearman correlation with p-values and the regression
+formula, group comparisons with ANOVA, cross-tabs with chi-square,
+and date trends.</p></div>
+<div class="feat"><h3>🧮 A model</h3>
+<p>Multiple regression like R's <i>summary(lm(...))</i>: coefficients,
+standard errors, t and p-values, R², and VIF warnings — with the
+formula written out.</p></div>
+<div class="feat"><h3>💬 In plain English</h3>
+<p>Every result is interpreted in words by fixed statistical rules,
+offline: how strong, how significant, what to be careful about.</p></div>
 </div>
-<div id="msg" class="sub">Pick a CSV file, then tap Run.</div>
+<p class="formula">Example — women: weight = 3.45 × height − 87.52, R² = 0.991.
+“Height accounts for about 99.1% of the variation in weight.”</p>
+</section>
+
+<section class="card">
+<h2>How it works</h2>
+<ol class="steps">
+<li><b>Load</b> a CSV file, paste CSV text, or try a built-in sample.</li>
+<li><b>View the data</b> and tick the columns you want in the analysis.</li>
+<li><b>Pick a target</b> to predict, or keep the default.</li>
+<li><b>Read, share, or download</b> the report — charts included.</li>
+</ol>
+<p class="small">Missing values (<i>NA</i>, empty, <i>null</i>…), quoted fields, and
+comma/semicolon/tab/pipe delimiters are handled. Column types —
+numeric, categorical, date — are detected for you.</p>
+</section>
+
+<section class="card center">
+<h2>Your data stays yours</h2>
+<p class="lead" style="margin-bottom:20px">Everything runs in this page, on
+this device. No upload, no account, no tracking — it works in aeroplane mode.</p>
+<a class="cta" href="app.html">Open Stats Report</a>
+</section>
+
+<footer>Stats Report · version 2026-12-21.5 · vanilla HTML/CSS/JS ·
+port of stats_report.py — same numbers, same rules.<br>
+Significance: *** p&lt;0.001, ** p&lt;0.01, * p&lt;0.05, ns = not significant.</footer>
 </div>
-<div id="out"></div>
-<script>
-"use strict";
-const VERSION="2026-12-20.3-web";
-document.getElementById("ver").textContent=VERSION;
-const MISSING=new Set(["","na","n/a","null","none","nan","-","?"]);
-const isMissing=v=>v==null||MISSING.has(String(v).trim().toLowerCase());
-const NUMRE=/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
-function parseNumber(v){const s=String(v).trim().replace(/,/g,"");if(!NUMRE.test(s))return null;return parseFloat(s)}
-const MON=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
-function mk(y,mo,d,h=0,mi=0,s=0){const dt=new Date(Date.UTC(y,mo-1,d,h,mi,s));
- return dt.getUTCFullYear()===y&&dt.getUTCMonth()===mo-1&&dt.getUTCDate()===d&&h<24&&mi<60&&s<60?dt:null}
-function parseDate(v){const s=String(v).trim();let m;
- if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))return mk(+m[1],+m[2],+m[3]);
- if(m=s.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/))return mk(+m[1],+m[2],+m[3]);
- if(m=s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/))return mk(+m[3],+m[2],+m[1]);
- if(m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))return mk(+m[3],+m[2],+m[1]);
- if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{1,2}):(\d{1,2})$/))return mk(+m[1],+m[2],+m[3],+m[4],+m[5],+m[6]);
- if(m=s.match(/^(\d{1,2}) ([A-Za-z]{3}) (\d{4})$/)){const i=MON.indexOf(m[2].toLowerCase());if(i>=0)return mk(+m[3],i+1,+m[1])}
- if(m=s.match(/^([A-Za-z]{3}) (\d{1,2}), (\d{4})$/)){const i=MON.indexOf(m[1].toLowerCase());if(i>=0)return mk(+m[3],i+1,+m[2])}
- return null}
-function detectType(vals){const p=vals.filter(v=>!isMissing(v));if(!p.length)return"empty";
- if(p.filter(v=>parseNumber(v)!==null).length/p.length>=.9)return"numeric";
- if(p.filter(v=>parseDate(v)!==null).length/p.length>=.9)return"date";return"categorical"}
-function quantile(s,q){if(!s.length)return null;const pos=(s.length-1)*q,lo=Math.floor(pos),hi=Math.ceil(pos);
- return lo===hi?s[lo]:s[lo]+(s[hi]-s[lo])*(pos-lo)}
-const mean=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null;
-const sum=xs=>xs.reduce((a,b)=>a+b,0);
-function variance(xs,m=null){if(xs.length<2)return 0;m=m==null?mean(xs):m;return sum(xs.map(x=>(x-m)**2))/(xs.length-1)}
-const numSort=a=>a.slice().sort((x,y)=>x-y);
-function counter(arr){const m=new Map();for(const v of arr)m.set(v,(m.get(v)||0)+1);return m}
-function mostCommon(m,n){return [...m.entries()].map((e,i)=>[e[0],e[1],i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,n).map(e=>[e[0],e[1]])}
-const r4=(v,d=4)=>Math.round(v*10**d)/10**d;
-function numericStats(xs){const s=numSort(xs),m=mean(xs),v=variance(xs),sd=Math.sqrt(v);
- const q1=quantile(s,.25),med=quantile(s,.5),q3=quantile(s,.75),iqr=q3-q1;
- const out=xs.filter(x=>x<q1-1.5*iqr||x>q3+1.5*iqr).length;
- const skew=sd?sum(xs.map(x=>((x-m)/sd)**3))/xs.length:0;
- const kurt=sd?sum(xs.map(x=>((x-m)/sd)**4))/xs.length-3:0;
- const mode=mostCommon(counter(xs),1)[0];const lo=s[0],hi=s[s.length-1];let bins=[];
- if(hi>lo){const w=(hi-lo)/10,c=Array(10).fill(0);for(const x of xs)c[Math.min(Math.floor((x-lo)/w),9)]++;
-  bins=c.map((n,i)=>({from:r4(lo+i*w),to:r4(lo+(i+1)*w),count:n}))}
- return{count:xs.length,mean:m,median:med,mode:mode[0],mode_count:mode[1],min:lo,max:hi,range:hi-lo,q1,q3,iqr,variance:v,std:sd,
-  cv_percent:m?sd/m*100:null,skewness:skew,kurtosis_excess:kurt,p5:quantile(s,.05),p95:quantile(s,.95),outliers_iqr_count:out,histogram_10_bins:bins}}
-function categoricalStats(vals){const c=counter(vals),t=vals.length;
- const ent=-sum([...c.values()].map(n=>n/t*Math.log2(n/t)));
- return{count:t,unique:c.size,entropy_bits:ent,top:mostCommon(c,10).map(([v,n])=>({value:v,count:n,percent:r4(n/t*100,2)}))}}
-const WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-function dateStats(ds){const s=ds.slice().sort((a,b)=>a-b);const bm={},bw={};
- for(const d of ds){const k=d.toISOString().slice(0,7);bm[k]=(bm[k]||0)+1;const w=WD[d.getUTCDay()];bw[w]=(bw[w]||0)+1}
- const gaps=[];for(let i=0;i<s.length-1;i++)gaps.push(Math.floor((s[i+1]-s[i])/864e5));
- const iso=d=>d.toISOString().slice(0,19);
- return{count:ds.length,min:iso(s[0]),max:iso(s[s.length-1]),span_days:Math.floor((s[s.length-1]-s[0])/864e5),
-  median_gap_days:gaps.length?quantile(numSort(gaps),.5):null,by_month:Object.fromEntries(Object.entries(bm).sort()),by_weekday:bw}}
-function ranks(xs){const o=xs.map((_,i)=>i).sort((a,b)=>xs[a]-xs[b]),r=Array(xs.length).fill(0);let i=0;
- while(i<o.length){let j=i;while(j+1<o.length&&xs[o[j+1]]===xs[o[i]])j++;const a=(i+j)/2+1;for(let k=i;k<=j;k++)r[o[k]]=a;i=j+1}return r}
-function pearson(xs,ys){if(!xs.length)return null;const mx=mean(xs),my=mean(ys);let n=0,a=0,b=0;
- for(let i=0;i<xs.length;i++){n+=(xs[i]-mx)*(ys[i]-my);a+=(xs[i]-mx)**2;b+=(ys[i]-my)**2}
- const d=Math.sqrt(a*b);return d?n/d:null}
-function linreg(xs,ys){const mx=mean(xs),my=mean(ys);let sxx=0,sxy=0;
- for(let i=0;i<xs.length;i++){sxx+=(xs[i]-mx)**2;sxy+=(xs[i]-mx)*(ys[i]-my)}
- const slope=sxx?sxy/sxx:0,ic=my-slope*mx;let rs=0,rt=0;
- for(let i=0;i<xs.length;i++){rs+=(ys[i]-(slope*xs[i]+ic))**2;rt+=(ys[i]-my)**2}
- return{slope,intercept:ic,r_squared:rt?1-rs/rt:null}}
-function solve(A,b){const n=b.length,M=A.map((r,i)=>[...r,b[i]]);
- for(let c=0;c<n;c++){let p=c;for(let r=c;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;
-  if(Math.abs(M[p][c])<1e-12)return null;[M[c],M[p]]=[M[p],M[c]];
-  for(let r=0;r<n;r++)if(r!==c){const f=M[r][c]/M[c][c];for(let k=c;k<=n;k++)M[r][k]-=f*M[c][k]}}
- return M.map((r,i)=>r[n]/r[i])}
-// p-values
-function lgamma(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];
- if(x<.5)return Math.log(Math.PI/Math.abs(Math.sin(Math.PI*x)))-lgamma(1-x);
- let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;
- return -t+Math.log(2.5066282746310005*s/x)}
-function betacf(a,b,x){const EPS=3e-12,FP=1e-300,qab=a+b,qap=a+1,qam=a-1;let c=1,d=1-qab*x/qap;
- if(Math.abs(d)<FP)d=FP;d=1/d;let h=d;
- for(let m=1;m<=200;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));
-  d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;h*=d*c;
-  aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;
-  d=1/d;const dl=d*c;h*=dl;if(Math.abs(dl-1)<EPS)break}return h}
-function betainc(a,b,x){if(x<=0)return 0;if(x>=1)return 1;
- const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));
- return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b}
-const pFromT=(t,df)=>df<=0?null:betainc(df/2,.5,df/(df+t*t));
-const pFromF=(f,d1,d2)=>(f==null||d1<=0||d2<=0)?null:betainc(d2/2,d1/2,d2/(d2+d1*f));
-function gser(a,x){let ap=a,t=1/a,d=1/a;for(let i=0;i<200;i++){ap++;d*=x/ap;t+=d;if(Math.abs(d)<Math.abs(t)*1e-12)break}
- return t*Math.exp(-x+a*Math.log(x)-lgamma(a))}
-function gcf(a,x){const FP=1e-300;let b=x+1-a,c=1/FP,d=1/(x+1-a),h=d;
- for(let i=1;i<=200;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<FP)d=FP;c=b+an/c;if(Math.abs(c)<FP)c=FP;
-  d=1/d;const dl=d*c;h*=dl;if(Math.abs(dl-1)<1e-12)break}
- return Math.exp(-x+a*Math.log(x)-lgamma(a))*h}
-function pFromChi2(chi,df){if(df<=0||chi<0)return null;const a=df/2,x=chi/2;if(x===0)return 1;return x<a+1?1-gser(a,x):gcf(a,x)}
-function significance(p){if(p==null)return"";if(p<.001)return"***";if(p<.01)return"**";if(p<.05)return"*";return"ns"}
-
-function multipleRegression(X,y,names,cv=true){const n=y.length,cols=[Array(n).fill(1),...X],k=cols.length;
- const A=cols.map((ci)=>cols.map(cj=>{let s=0;for(let r=0;r<n;r++)s+=ci[r]*cj[r];return s}));
- const b=cols.map(ci=>{let s=0;for(let r=0;r<n;r++)s+=ci[r]*y[r];return s});
- const beta=solve(A,b);
- if(!beta)return{error:"singular matrix (a column is a copy/combination of others)"};
- const my=mean(y);let ssr=0;
- for(let r=0;r<n;r++){let p=0;for(let j=0;j<k;j++)p+=beta[j]*cols[j][r];ssr+=(y[r]-p)**2}
- const sst=sum(y.map(v=>(v-my)**2)),r2=sst?1-ssr/sst:null;
- const adj=r2!=null&&n>k?1-(1-r2)*(n-1)/(n-k):null;const vif={};
- if(cv)names.forEach((nm,idx)=>{const others=X.filter((_,j)=>j!==idx);if(!others.length){vif[nm]=1;return}
-  const sub=multipleRegression(others,X[idx],names.filter((_,j)=>j!==idx),false);const r=sub.r_squared;
-  vif[nm]=(r!=null&&r<1)?1/(1-r):Infinity});
- const dfr=n-k,mse=dfr>0?ssr/dfr:null,inv=[];
- for(let j=0;j<k;j++){const e=Array(k).fill(0);e[j]=1;inv.push(solve(A.map(r=>r.slice()),e))}
- const cd={};
- ["(Intercept)",...names].forEach((nm,i)=>{const vb=(mse!=null&&inv[i])?inv[i][i]*mse:null;
-  const se=vb&&vb>0?Math.sqrt(vb):null,t=se?beta[i]/se:null,p=t!=null?pFromT(t,dfr):null;
-  cd[nm]={estimate:beta[i],std_error:se,t,p_value:p,significance:significance(p)}});
- const F=mse&&k>1?((sst-ssr)/(k-1))/mse:null;
- const co={};names.forEach((nm,i)=>co[nm]=beta[i+1]);
- return{intercept:beta[0],coefficients:co,coefficient_tests:cd,overall_F:F,overall_p_value:pFromF(F,k-1,dfr),r_squared:r2,adjusted_r_squared:adj,vif}}
-function chiSquare(rows,a,b){const pairs=rows.filter(r=>!isMissing(r[a])&&!isMissing(r[b])).map(r=>[r[a],r[b]]);
- const av=[...new Set(pairs.map(p=>p[0]))].sort(),bv=[...new Set(pairs.map(p=>p[1]))].sort();
- if(av.length>20||bv.length>20)return{note:"too many categories for a readable cross-tab"};
- const t={};av.forEach(x=>{t[x]={};bv.forEach(y=>t[x][y]=0)});pairs.forEach(([x,y])=>t[x][y]++);
- const n=pairs.length;let chi=0,minE=null;
- for(const x of av)for(const y of bv){const rs=sum(Object.values(t[x])),cs=sum(av.map(z=>t[z][y]));
-  const e=n?rs*cs/n:0;if(e){chi+=(t[x][y]-e)**2/e;minE=minE==null?e:Math.min(minE,e)}}
- const k=Math.min(av.length,bv.length),cr=k>1&&n?Math.sqrt(chi/(n*(k-1))):null,df=(av.length-1)*(bv.length-1),p=pFromChi2(chi,df);
- return{cross_tab:t,chi_square:chi,degrees_of_freedom:df,p_value:p,significance:significance(p),cramers_v:cr,n,min_expected_count:minE}}
-function groupStats(rows,cat,num){const g=new Map();
- for(const r of rows){if(isMissing(r[cat])||isMissing(r[num]))continue;const v=parseNumber(r[num]);
-  if(v!==null){if(!g.has(r[cat]))g.set(r[cat],[]);g.get(r[cat]).push(v)}}
- const out={};
- [...g.entries()].sort((a,b)=>String(a[0])<String(b[0])?-1:1).forEach(([k,xs])=>{
-  out[String(k)]={count:xs.length,mean:mean(xs),median:quantile(numSort(xs),.5),std:Math.sqrt(variance(xs)),min:Math.min(...xs),max:Math.max(...xs)}});
- const all=[...g.values()].flat();
- if(g.size>=2&&all.length>g.size){const gm=mean(all);let sb=0,sw=0;
-  for(const xs of g.values()){const m=mean(xs);sb+=xs.length*(m-gm)**2;sw+=sum(xs.map(x=>(x-m)**2))}
-  const db=g.size-1,dw=all.length-g.size,f=sw?(sb/db)/(sw/dw):null,e2=sb+sw?sb/(sb+sw):null,p=pFromF(f,db,dw);
-  out._anova={F:f,df_between:db,df_within:dw,p_value:p,significance:significance(p),eta_squared:e2}}
- return out}
-
-// ---------- charts ----------
-const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-const g4=(v,p=4)=>typeof v==="number"&&isFinite(v)?String(Number(v.toPrecision(p))):String(v);
-const SV=(w,h,body)=>`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg" style="background:#fff;border:1px solid #ddd;border-radius:10px;color:#222;font-family:sans-serif">${body}</svg>`;
-const T=(x,y,s,txt,extra="")=>`<text x="${x}" y="${y}" font-size="${s}" fill="#222" ${extra}>${txt}</text>`;
-function svgHist(bins,title,xl,w=560,h=320){if(!bins.length)return"";const top=Math.max(...bins.map(b=>b.count))||1,bw=(w-80)/bins.length;let bars="",tk="";
- for(let i=0;i<6;i++){const y=h-65-(h-115)*i/5;tk+=T(52,(y+3).toFixed(1),10,g4(top*i/5,4),'text-anchor="end"')+`<line x1="57" y1="${y.toFixed(1)}" x2="${w-23}" y2="${y.toFixed(1)}" stroke="#eee"/>`}
- bins.forEach((b,i)=>{const bh=(h-115)*b.count/top,x=57+i*bw,y=h-65-bh;
-  bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw-3).toFixed(1)}" height="${bh.toFixed(1)}" fill="#0e7a5f"><title>${b.from}..${b.to}: ${b.count}</title></rect>`+
-  T((x+bw/2).toFixed(1),(y-4).toFixed(1),11,b.count,'text-anchor="middle"')+T(x.toFixed(1),h-48,9,g4(b.from,4),'text-anchor="middle"')});
- bars+=T((57+bins.length*bw).toFixed(1),h-48,9,g4(bins[bins.length-1].to,4),'text-anchor="middle"');
- return SV(w,h,T(w/2,24,15,esc(title),'font-weight="bold" text-anchor="middle"')+tk+bars+`<line x1="57" y1="${h-65}" x2="${w-23}" y2="${h-65}" stroke="#999"/><line x1="57" y1="40" x2="57" y2="${h-65}" stroke="#999"/>`+
-  T(w/2,h-24,12,esc(xl),'text-anchor="middle"')+T(16,h/2,12,"Count",`text-anchor="middle" transform="rotate(-90 16 ${h/2})"`))}
-function svgBars(items,title,xl="Count",w=560,h=320){if(!items.length)return"";const top=Math.max(...items.map(i=>i.count))||1,bh=(h-110)/items.length;let rows="",tk="";
- for(let i=0;i<6;i++){const x=150+(w-220)*i/5;tk+=T(x.toFixed(1),h-42,10,g4(top*i/5,4),'text-anchor="middle"')+`<line x1="${x.toFixed(1)}" y1="40" x2="${x.toFixed(1)}" y2="${h-58}" stroke="#eee"/>`}
- items.forEach((it,i)=>{const bw=(w-220)*it.count/top,y=45+i*bh;
-  rows+=T(145,(y+bh/2+4).toFixed(1),12,esc(String(it.value).slice(0,18)),'text-anchor="end"')+
-  `<rect x="150" y="${(y+3).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bh-6).toFixed(1)}" fill="#0e7a5f"><title>${esc(it.value)}: ${it.count} (${it.percent}%)</title></rect>`+
-  T((155+bw).toFixed(1),(y+bh/2+4).toFixed(1),12,`${it.count} (${it.percent}%)`)});
- return SV(w,h,T(w/2,24,15,esc(title),'font-weight="bold" text-anchor="middle"')+tk+rows+`<line x1="150" y1="${h-58}" x2="${w-70}" y2="${h-58}" stroke="#999"/>`+T((150+w-70)/2,h-20,12,esc(xl),'text-anchor="middle"'))}
-function svgScatter(xs,ys,xn,yn,w=560,h=360){if(xs.length<2)return"";const xlo=Math.min(...xs),xhi=Math.max(...xs),ylo=Math.min(...ys),yhi=Math.max(...ys);
- if(xhi===xlo||yhi===ylo)return"";const px=x=>55+(x-xlo)/(xhi-xlo)*(w-85),py=y=>h-55-(y-ylo)/(yhi-ylo)*(h-105);let pts="",tk="";
- xs.forEach((x,i)=>{const y=ys[i];pts+=`<circle cx="${px(x).toFixed(1)}" cy="${py(y).toFixed(1)}" r="3.5" fill="#0e7a5f" fill-opacity="0.65"><title>${esc(xn)}=${x}, ${esc(yn)}=${y}</title></circle>`;
-  if(xs.length<=30)pts+=T((px(x)+6).toFixed(1),(py(y)-5).toFixed(1),9,`(${x}, ${y})`,'fill="#555"')});
- for(let i=0;i<6;i++){const xv=xlo+(xhi-xlo)*i/5,yv=ylo+(yhi-ylo)*i/5;
-  tk+=T(px(xv).toFixed(1),h-38,10,g4(xv,4),'text-anchor="middle"')+T(50,(py(yv)+3).toFixed(1),10,g4(yv,4),'text-anchor="end"')+`<line x1="55" y1="${py(yv).toFixed(1)}" x2="${w-30}" y2="${py(yv).toFixed(1)}" stroke="#eee"/>`}
- const rg=linreg(xs,ys),sg=rg.intercept>=0?"+":"-",f=`${yn} = ${g4(rg.slope)} x ${xn} ${sg} ${g4(Math.abs(rg.intercept))}`+(rg.r_squared!=null?`   (R² = ${rg.r_squared.toFixed(3)})`:"");
- const ln=`<line x1="${px(xlo).toFixed(1)}" y1="${py(rg.slope*xlo+rg.intercept).toFixed(1)}" x2="${px(xhi).toFixed(1)}" y2="${py(rg.slope*xhi+rg.intercept).toFixed(1)}" stroke="#c0392b" stroke-width="2"/>`;
- return SV(w,h,T(w/2,24,15,`${esc(yn)} vs ${esc(xn)}`,'font-weight="bold" text-anchor="middle"')+T(w/2,42,12,esc(f),'fill="#c0392b" text-anchor="middle"')+tk+ln+pts+
-  `<line x1="55" y1="${h-55}" x2="${w-30}" y2="${h-55}" stroke="#999"/><line x1="55" y1="40" x2="55" y2="${h-55}" stroke="#999"/>`+
-  T(w/2,h-18,12,`${esc(xn)} (${xlo} .. ${xhi})`,'text-anchor="middle"')+T(16,h/2,12,`${esc(yn)} (${ylo} .. ${yhi})`,`text-anchor="middle" transform="rotate(-90 16 ${h/2})"`))}
-function svgBox(groups,title,yl,xl,w=560,h=340){const items=[...groups.entries()].filter(e=>e[1].length);if(!items.length)return"";
- const all=items.flatMap(e=>e[1]),lo=Math.min(...all),hi=Math.max(...all);if(hi===lo)return"";
- const py=y=>h-70-(y-lo)/(hi-lo)*(h-120),bw=(w-95)/items.length;let out="",tk="";
- for(let i=0;i<6;i++){const yv=lo+(hi-lo)*i/5;tk+=T(52,(py(yv)+3).toFixed(1),10,g4(yv,4),'text-anchor="end"')+`<line x1="57" y1="${py(yv).toFixed(1)}" x2="${w-23}" y2="${py(yv).toFixed(1)}" stroke="#eee"/>`}
- items.forEach(([g,xs],i)=>{const s=numSort(xs),q1=quantile(s,.25),md=quantile(s,.5),q3=quantile(s,.75),cx=62+i*bw+bw/2;
-  out+=`<rect x="${(cx-bw*.3).toFixed(1)}" y="${py(q3).toFixed(1)}" width="${(bw*.6).toFixed(1)}" height="${Math.max(py(q1)-py(q3),1).toFixed(1)}" fill="#bfe3d8" stroke="#0e7a5f"><title>${esc(g)} (n=${xs.length}): min ${s[0]}, Q1 ${g4(q1)}, median ${g4(md)}, Q3 ${g4(q3)}, max ${s[s.length-1]}</title></rect>`+
-  `<line x1="${(cx-bw*.3).toFixed(1)}" y1="${py(md).toFixed(1)}" x2="${(cx+bw*.3).toFixed(1)}" y2="${py(md).toFixed(1)}" stroke="#0e7a5f" stroke-width="2"/>`+
-  `<line x1="${cx.toFixed(1)}" y1="${py(s[s.length-1]).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${py(s[0]).toFixed(1)}" stroke="#0e7a5f"/>`+
-  T((cx+bw*.32).toFixed(1),(py(md)+3).toFixed(1),10,g4(md),'fill="#555"')+T(cx.toFixed(1),h-48,11,esc(String(g).slice(0,14)),'text-anchor="middle"')+T(cx.toFixed(1),h-34,9,`n=${xs.length}`,'fill="#777" text-anchor="middle"')});
- return SV(w,h,T(w/2,24,15,esc(title),'font-weight="bold" text-anchor="middle"')+tk+out+`<line x1="57" y1="${h-70}" x2="${w-23}" y2="${h-70}" stroke="#999"/><line x1="57" y1="40" x2="57" y2="${h-70}" stroke="#999"/>`+
-  T(w/2,h-14,12,esc(xl),'text-anchor="middle"')+T(16,h/2,12,`${esc(yl)} (${lo} .. ${hi})`,`text-anchor="middle" transform="rotate(-90 16 ${h/2})"`))}
-
-// ---------- interpretation ----------
-function strength(r){const a=Math.abs(r);return a>=.9?"very strong":a>=.7?"strong":a>=.5?"moderate":a>=.3?"weak":a>=.1?"very weak":"almost no"}
-function pWords(p){if(p==null)return"significance could not be tested";if(p<.001)return"highly statistically significant (p < 0.001): very unlikely to be a chance pattern";
- if(p<.01)return"statistically significant (p < 0.01)";if(p<.05)return"statistically significant (p < 0.05), though close to the borderline";
- return`not statistically significant (p = ${g4(p,3)}): this could plausibly be chance, so do not over-read it`}
-function interpNumeric(n,e){const o=[];
- o.push(`${n}: typical value (median) is ${g4(e.median)}, half the values lie between ${g4(e.q1)} and ${g4(e.q3)}, full range ${e.min} to ${e.max}.`);
- if(e.mean&&Math.abs(e.mean-e.median)>.25*e.std){const side=e.mean>e.median?"above":"below";
-  o.push(`The mean (${g4(e.mean)}) sits well ${side} the median, so a tail of ${side==="above"?"high":"low"} values is pulling it; the median is the safer 'typical' value here.`)}
- const sk=e.skewness;
- if(Math.abs(sk)>=1)o.push(`Distribution is strongly skewed ${sk>0?"right (long high tail)":"left (long low tail)"} (skewness ${sk.toFixed(2)}); consider a log transform before modelling.`);
- else if(Math.abs(sk)>=.5)o.push(`Distribution is moderately skewed ${sk>0?"right":"left"} (skewness ${sk.toFixed(2)}).`);
- else o.push(`Distribution is roughly symmetric (skewness ${sk.toFixed(2)}).`);
- if(e.cv_percent!=null){const cv=Math.abs(e.cv_percent),l=cv<15?"low":cv<30?"moderate":"high";o.push(`Relative spread is ${l}: standard deviation is ${cv.toFixed(1)}% of the mean.`)}
- if(e.outliers_iqr_count)o.push(`${e.outliers_iqr_count} outlier(s) by the 1.5xIQR rule; check whether they are real values or data errors before modelling.`);
- return o}
-function interpCat(n,e){const t=e.top[0],o=[`${n}: ${e.unique} distinct values.`];
- if(t){o.push(`Most common is '${t.value}' with ${t.count} of ${e.count} (${t.percent}%).`);
-  if(t.percent>=80)o.push("One category dominates (>=80%), so this column carries little information for separating cases.")}return o}
-function interpPair(a,b,pair,ta,tb){const o=[];
- if(ta==="numeric"&&tb==="numeric"){const r=pair.pearson_r,p=pair.pearson_p_value,reg=pair[`regression_${b}_on_${a}`];
-  if(r!=null){const tr=r>0?`as ${a} increases, ${b} tends to increase; they rise together`:r<0?`as ${a} increases, ${b} tends to decrease; they move in opposite directions`:"there is no straight-line trend between them";
-   o.push(`${a} and ${b} show a ${strength(r)} relationship (r = ${r.toFixed(3)}): ${tr}. This is ${pWords(p)}.`);
-   if(Math.abs(r)>=.7)o.push("Caution: a strong correlation does not prove that one causes the other; both may follow a third factor.");
-   const rho=pair.spearman_rho;if(rho!=null&&Math.abs(Math.abs(rho)-Math.abs(r))>.15)
-    o.push(`Spearman rho (${rho.toFixed(3)}) differs from Pearson r (${r.toFixed(3)}), which hints the relationship may be curved rather than a straight line, or influenced by outliers.`)}
-  if(reg){o.push(`Reading the formula: each 1-unit increase in ${a} is associated with about ${g4(reg.slope)} units ${reg.slope>=0?"increase":"decrease"} in ${b}. The intercept (${g4(reg.intercept)}) is the predicted ${b} when ${a} = 0; ignore it if ${a} = 0 never occurs in practice.`);
-   if(reg.r_squared!=null)o.push(`R-squared = ${reg.r_squared.toFixed(3)} means ${a} alone accounts for about ${(reg.r_squared*100).toFixed(1)}% of the variation in ${b}; the remaining ${(100-reg.r_squared*100).toFixed(1)}% comes from other factors and randomness.`)}}
- else if(pair.group_stats){const gs=pair.group_stats,an=gs._anova,means={};for(const[g,v]of Object.entries(gs))if(!g.startsWith("_"))means[g]=v.mean;
-  const ks=Object.keys(means);if(ks.length){const hi=ks.reduce((x,y)=>means[y]>means[x]?y:x),lo=ks.reduce((x,y)=>means[y]<means[x]?y:x),num=ta==="numeric"?a:b;
-   o.push(`Average ${num} is highest in '${hi}' (${g4(means[hi])}) and lowest in '${lo}' (${g4(means[lo])}), a gap of ${g4(means[hi]-means[lo])}.`)}
-  if(an){if(an.F==null)o.push("ANOVA could not be tested (no variation within groups), so treat the group gap above descriptively, not as a tested difference.");
-   else o.push(`ANOVA says the group differences are ${pWords(an.p_value)} (F = ${an.F.toFixed(3)}).`);
-   if(an.eta_squared!=null)o.push(`Eta-squared = ${an.eta_squared.toFixed(3)} means group membership accounts for about ${(an.eta_squared*100).toFixed(1)}% of the variation in the numeric column.`)}}
- else if(pair.chi_square!=null){const p=pair.p_value,v=pair.cramers_v;
-  o.push(`The association between ${a} and ${b} is ${pWords(p)} (chi-square = ${pair.chi_square.toFixed(3)}, df = ${pair.degrees_of_freedom}).`);
-  if(v!=null){const l=v>=.5?"strong":v>=.3?"moderate":v>=.1?"weak":"negligible";o.push(`Cramer's V = ${v.toFixed(3)} indicates a ${l} association.`)}
-  const me=pair.min_expected_count;if(me!=null&&me<5)o.push(`Caution: the smallest expected cell count is ${me.toFixed(1)} (< 5), so the chi-square p-value is only approximate; collect more data or merge rare categories before trusting it.`)}
- else if(pair.change_percent!==undefined){const num=ta==="numeric"?a:b;
-  const ch=pair.change_percent!=null?`(${pair.change_percent.toFixed(1)}% change)`:"(percent change undefined from a starting value of 0)";
-  o.push(`Over the period ${num} moved from ${pair.first} to ${pair.last} ${ch}, trending about ${g4(pair.trend_per_day)} units per day on average.`)}
- return o}
-function interpModel(m){const o=[];if(!m||m.error)return o;
- if(m.r_squared==null)o.push(`The model for ${m.target} has no variation to explain (the target may be constant), so R-squared is undefined.`);
- else o.push(`Together, ${m.predictors.join(", ")} account for about ${(m.r_squared*100).toFixed(1)}% of the variation in ${m.target} (R-squared = ${m.r_squared.toFixed(3)}${m.adjusted_r_squared!=null?`, adjusted ${m.adjusted_r_squared.toFixed(3)}`:""}); the model overall is ${pWords(m.overall_p_value)}.`);
- for(const[n,d]of Object.entries(m.coefficient_tests||{})){if(n==="(Intercept)")continue;const p=d.p_value;
-  if(p==null){o.push(`${n}: holding the other predictors fixed, each 1-unit increase is associated with ${g4(d.estimate)} units change in ${m.target}. Its significance could not be tested (for example a perfect fit leaves no residual variation), so do not read a p-value into it.`);continue}
-  const sig=p<.05,pt=p<.001?"p < 0.001":`p = ${g4(p,3)}`;
-  o.push(`${n}: holding the other predictors fixed, each 1-unit increase is associated with ${g4(d.estimate)} units change in ${m.target}. This effect is ${sig?"statistically significant":"NOT statistically significant"} (${pt})`+(sig?".":", so it may be noise; consider dropping it."))}
- for(const[n,v]of Object.entries(m.vif||{})){if(v&&v>10)o.push(`Warning: ${n} has VIF ${v.toFixed(1)} (>10), meaning it overlaps heavily with the other predictors; its coefficient is unstable. Consider removing it or a correlated partner.`);
-  else if(v&&v>5)o.push(`Note: ${n} has VIF ${v.toFixed(1)} (>5), some overlap with other predictors.`)}
- return o}
-function buildInterp(rep,types,cols){let L=[];
- for(const c of cols){const e=rep.per_column[c];if(e.type==="numeric")L=L.concat(interpNumeric(c,e));else if(e.type==="categorical")L=L.concat(interpCat(c,e));
-  if(e.missing)L.push(`${c} has ${e.missing} missing value(s) (${(e.missing/rep.rows*100).toFixed(1)}% of rows); statistics for it use the remaining rows only.`)}
- cols.forEach((a,i)=>cols.slice(i+1).forEach(b=>{const p=rep.pairs[`${a} vs ${b}`];if(p)L=L.concat(interpPair(a,b,p,types[a],types[b]))}));
- return L.concat(interpModel(rep.model))}
-
-// ---------- CSV ----------
-function parseCSV(text){text=text.replace(/^\uFEFF/,"");const rows=[];let r=[],f="",q=false;
- for(let i=0;i<text.length;i++){const c=text[i];
-  if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
-  else if(c==='"')q=true;else if(c===","){r.push(f);f=""}
-  else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;r.push(f);f="";rows.push(r);r=[]}else f+=c}
- if(f!==""||r.length){r.push(f);rows.push(r)}
- return rows.filter(x=>!(x.length===1&&x[0]===""))}
-
-// ---------- analysis ----------
-function analyze(text,fname,targetArg){const t=parseCSV(text);if(t.length<2)throw new Error("No data rows found.");
- const columns=t[0],rows=t.slice(1).map(a=>{const o={};columns.forEach((c,i)=>o[c]=a[i]===undefined?"":a[i]);return o});
- const types={};columns.forEach(c=>types[c]=detectType(rows.map(r=>r[c])));
- const rep={file:fname,rows:rows.length,columns,types,per_column:{},pairs:{},model:null};
- const num=columns.filter(c=>types[c]==="numeric");
- for(const c of columns){const present=rows.map(r=>r[c]).filter(v=>!isMissing(v));const e={type:types[c],missing:rows.length-present.length};
-  if(types[c]==="numeric")Object.assign(e,numericStats(present.map(parseNumber).filter(v=>v!==null)));
-  else if(types[c]==="categorical")Object.assign(e,categoricalStats(present));
-  else if(types[c]==="date")Object.assign(e,dateStats(present.map(parseDate).filter(Boolean)));
-  rep.per_column[c]=e}
- columns.forEach((a,i)=>columns.slice(i+1).forEach(b=>{const key=`${a} vs ${b}`,ta=types[a],tb=types[b];
-  if(ta==="numeric"&&tb==="numeric"){const pr=rows.filter(r=>!isMissing(r[a])&&!isMissing(r[b])).map(r=>[parseNumber(r[a]),parseNumber(r[b])]).filter(p=>p[0]!==null&&p[1]!==null);
-   const xs=pr.map(p=>p[0]),ys=pr.map(p=>p[1]),rp=pearson(xs,ys);
-   const ts=(rp!=null&&Math.abs(rp)<1&&pr.length>2)?rp*Math.sqrt((pr.length-2)/(1-rp*rp)):null,pp=ts!=null?pFromT(ts,pr.length-2):null;
-   const mx=mean(xs),my=mean(ys);
-   rep.pairs[key]={n:pr.length,pearson_r:rp,pearson_p_value:pp,significance:significance(pp),spearman_rho:pearson(ranks(xs),ranks(ys)),
-    covariance:pr.length>1?sum(pr.map(([x,y])=>(x-mx)*(y-my)))/(pr.length-1):null,[`regression_${b}_on_${a}`]:linreg(xs,ys)}}
-  else if((ta==="numeric"&&tb==="categorical")||(ta==="categorical"&&tb==="numeric")){const[cat,nm]=ta==="categorical"?[a,b]:[b,a];rep.pairs[key]={group_stats:groupStats(rows,cat,nm)}}
-  else if(ta==="categorical"&&tb==="categorical")rep.pairs[key]=chiSquare(rows,a,b);
-  else if((ta==="date"&&tb==="numeric")||(ta==="numeric"&&tb==="date")){const[d,n]=ta==="date"?[a,b]:[b,a];
-   const pts=rows.filter(r=>!isMissing(r[d])&&!isMissing(r[n])&&parseDate(r[d])&&parseNumber(r[n])!==null).map(r=>[parseDate(r[d]),parseNumber(r[n])]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]);
-   if(pts.length>=2){const vals=pts.map(p=>p[1]),days=pts.map(p=>Math.floor((p[0]-pts[0][0])/864e5));
-    rep.pairs[key]={n:pts.length,first:vals[0],last:vals[vals.length-1],change_percent:vals[0]?(vals[vals.length-1]-vals[0])/vals[0]*100:null,trend_per_day:linreg(days,vals).slope,moving_average_last_3:mean(vals.slice(-3))}}}}));
- const target=targetArg||(num.length>=2?num[num.length-1]:null);
- if(target&&types[target]==="numeric"){const pred=num.filter(c=>c!==target);
-  if(pred.length){const clean=rows.filter(r=>[...pred,target].every(c=>!isMissing(r[c])));
-   const X=pred.map(c=>clean.map(r=>parseNumber(r[c]))),y=clean.map(r=>parseNumber(r[target]));
-   if(y.length>pred.length+1)rep.model={target,predictors:pred,n:y.length,...multipleRegression(X,y,pred)}}}
- if(num.length>=2){const mt={};for(const a of num){mt[a]={};for(const b of num){
-  const pr=rows.filter(r=>!isMissing(r[a])&&!isMissing(r[b])).map(r=>[parseNumber(r[a]),parseNumber(r[b])]).filter(p=>p[0]!==null&&p[1]!==null);
-  mt[a][b]=pearson(pr.map(p=>p[0]),pr.map(p=>p[1]))}}rep.correlation_matrix=mt}
- rep.interpretation=buildInterp(rep,types,columns);
- return{rep,rows}}
-
-// ---------- rendering ----------
-const SKIP=new Set(["type","missing","histogram_10_bins","top","by_month","by_weekday"]);
-const fv=v=>typeof v==="number"?(isFinite(v)?g4(v):String(v)):v===null?"null":typeof v==="object"?JSON.stringify(v):String(v);
-function kvTable(o){return`<div class="tw"><table>${Object.entries(o).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(fv(v))}</td></tr>`).join("")}</table></div>`}
-function chartsHtml(rep,rows){const types=rep.types,cols=rep.columns;let h="";
- for(const c of cols){const e=rep.per_column[c];
-  if(e.type==="numeric"&&e.histogram_10_bins&&e.histogram_10_bins.length)h+=`<h2>${esc(c)} (numeric)</h2>`+svgHist(e.histogram_10_bins,`${c} distribution`,c)+`<p>mean ${g4(e.mean)}, median ${g4(e.median)}, std ${g4(e.std)}, min ${e.min}, max ${e.max}, outliers ${e.outliers_iqr_count}</p>`;
-  else if(e.type==="categorical")h+=`<h2>${esc(c)} (categorical)</h2>`+svgBars(e.top,`${c} frequencies`)}
- const num=cols.filter(c=>types[c]==="numeric"),cat=cols.filter(c=>types[c]==="categorical");
- num.forEach((a,i)=>num.slice(i+1).forEach(b=>{const pr=rows.filter(r=>!isMissing(r[a])&&!isMissing(r[b])).map(r=>[parseNumber(r[a]),parseNumber(r[b])]).filter(p=>p[0]!==null&&p[1]!==null);
-  const p=rep.pairs[`${a} vs ${b}`];h+=`<h2>${esc(b)} vs ${esc(a)}</h2>`+svgScatter(pr.map(x=>x[0]),pr.map(x=>x[1]),a,b);
-  if(p){const rg=p[`regression_${b}_on_${a}`];if(rg)h+=`<p><b>Regression: ${esc(b)} = ${g4(rg.slope)} x ${esc(a)} ${rg.intercept>=0?"+":"-"} ${g4(Math.abs(rg.intercept))}</b> (R² = ${rg.r_squared!=null?rg.r_squared.toFixed(3):"n/a"})</p>`;
-   h+=`<p>Pearson r = ${p.pearson_r!=null?p.pearson_r.toFixed(3):"n/a"}, p = ${p.pearson_p_value!=null?g4(p.pearson_p_value,3):"n/a"} ${p.significance||""}; Spearman rho = ${p.spearman_rho!=null?p.spearman_rho.toFixed(3):"n/a"}</p>`}}));
- for(const c of cat)for(const n of num){const g=new Map();
-  for(const r of rows)if(!isMissing(r[c])&&!isMissing(r[n])){const v=parseNumber(r[n]);if(v!==null){if(!g.has(r[c]))g.set(r[c],[]);g.get(r[c]).push(v)}}
-  if(g.size>=2&&g.size<=12){h+=`<h2>${esc(n)} by ${esc(c)}</h2>`+svgBox(g,`${n} by ${c}`,n,c);
-   const key=cols.indexOf(c)<cols.indexOf(n)?`${c} vs ${n}`:`${n} vs ${c}`,an=(rep.pairs[key]||{}).group_stats?.["_anova"];
-   if(an)h+=`<p>ANOVA F = ${an.F!=null?an.F.toFixed(3):"n/a"}, p = ${an.p_value!=null?g4(an.p_value,3):"n/a"} ${an.significance||""}, eta-squared = ${an.eta_squared!=null?an.eta_squared.toFixed(3):"n/a"}</p>`}}
- return h}
-function render(rep,rows){let h=`<div class="card"><b>${esc(rep.file)}</b><br>${rep.rows} rows, ${rep.columns.length} columns<br><span class="sub">Significance: *** p&lt;0.001, ** p&lt;0.01, * p&lt;0.05, ns = not significant</span></div>`;
- if(rep.interpretation.length)h+=`<h2>Interpretation (rule-based, offline)</h2><div class="card"><ul>${rep.interpretation.map(l=>`<li>${esc(l)}</li>`).join("")}</ul></div>`;
- h+="<h2>Columns</h2>";
- for(const c of rep.columns){const e=rep.per_column[c];let d={};for(const[k,v]of Object.entries(e))if(!SKIP.has(k))d[k]=v;
-  h+=`<details><summary>${esc(c)} <span class="sub">${e.type}, missing ${e.missing}</span></summary>${kvTable(d)}`;
-  if(e.top)h+=kvTable(Object.fromEntries(e.top.map(t=>[t.value,`${t.count} (${t.percent}%)`])));
-  if(e.by_month)h+=`<pre>by_month: ${esc(JSON.stringify(e.by_month))}\nby_weekday: ${esc(JSON.stringify(e.by_weekday))}</pre>`;
-  h+="</details>"}
- if(Object.keys(rep.pairs).length){h+="<h2>Pairs</h2>";
-  for(const[k,v]of Object.entries(rep.pairs)){let f="";
-   for(const[rk,reg]of Object.entries(v))if(rk.startsWith("regression_")&&reg&&reg.slope!==undefined){const[xn,yn]=k.split(" vs ");
-    f=`<p><b>${esc(yn)} = ${g4(reg.slope)} x ${esc(xn)} ${reg.intercept>=0?"+":"-"} ${g4(Math.abs(reg.intercept))}</b> (R² = ${reg.r_squared!=null?reg.r_squared.toFixed(3):"n/a"})</p>`}
-   h+=`<details><summary>${esc(k)}</summary>${f}<pre>${esc(JSON.stringify(v,null,2))}</pre></details>`}}
- if(rep.correlation_matrix){const n=Object.keys(rep.correlation_matrix);
-  h+=`<h2>Correlation matrix</h2><div class="card tw"><table><tr><th></th>${n.map(x=>`<th>${esc(x.slice(0,12))}</th>`).join("")}</tr>`+
-  n.map(a=>`<tr><td>${esc(a.slice(0,13))}</td>${n.map(b=>{const v=rep.correlation_matrix[a][b];return`<td>${v!=null?v.toFixed(3):"-"}</td>`}).join("")}</tr>`).join("")+"</table></div>"}
- if(rep.model){const m=rep.model;h+=`<h2>Multiple regression: ${esc(m.target)}</h2><div class="card">`;
-  if(m.error)h+=`<p class="err">Not fitted: ${esc(m.error)}</p>`;
-  else{h+=`<p><b>${esc(m.target)} = ${g4(m.intercept)} ${m.predictors.map(n=>`${m.coefficients[n]>=0?"+":"-"} ${g4(Math.abs(m.coefficients[n]))} x ${esc(n)}`).join(" ")}</b></p>`+
-   `<p>n=${m.n}, R² = ${m.r_squared!=null?m.r_squared.toFixed(3):"n/a"}, adjusted = ${m.adjusted_r_squared!=null?m.adjusted_r_squared.toFixed(3):"n/a"}, overall F p = ${m.overall_p_value!=null?g4(m.overall_p_value,3):"n/a"}</p>`+
-   `<div class="tw"><table><tr><th></th><th>est</th><th>SE</th><th>t</th><th>p</th><th></th></tr>${Object.entries(m.coefficient_tests).map(([n,d])=>`<tr><td>${esc(n)}</td><td>${g4(d.estimate)}</td><td>${d.std_error!=null?g4(d.std_error):"-"}</td><td>${d.t!=null?g4(d.t,3):"-"}</td><td>${d.p_value!=null?g4(d.p_value,3):"-"}</td><td>${d.significance}</td></tr>`).join("")}</table></div>`+
-   `<p class="sub">VIF: ${esc(Object.entries(m.vif).map(([k,v])=>`${k} ${g4(v,3)}`).join(", "))}</p>`}
-  h+="</div>"}
- h+="<h2>Charts</h2>"+chartsHtml(rep,rows);return h}
-
-// ---------- UI ----------
-let CSV="",FNAME="",LAST=null,LASTROWS=null;
-const $=id=>document.getElementById(id);
-function dl(name,data,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
-$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;FNAME=f.name;CSV=await f.text();
- try{const t=parseCSV(CSV);const cols=t[0]||[];const rows=t.slice(1);
-  const nums=cols.filter((c,i)=>detectType(rows.map(r=>r[i]===undefined?"":r[i]))==="numeric");
-  $("target").innerHTML='<option value="">auto</option>'+nums.map(c=>`<option>${esc(c)}</option>`).join("");
-  $("msg").textContent=`${f.name}: ${rows.length} rows, ${cols.length} columns. Tap Run.`}catch(x){$("msg").innerHTML=`<span class="err">${esc(x.message)}</span>`}};
-$("run").onclick=()=>{if(!CSV){$("msg").textContent="Choose a CSV first.";return}
- $("msg").textContent="Working...";$("out").innerHTML="";
- setTimeout(()=>{try{const{rep,rows}=analyze(CSV,FNAME,$("target").value);LAST=rep;LASTROWS=rows;
-  $("out").innerHTML=render(rep,rows);$("tools").hidden=false;$("msg").textContent="Done."}
-  catch(x){$("msg").innerHTML=`<span class="err">${esc(x.message)}</span>`}},30)};
-const jsonOut=()=>JSON.stringify(LAST,(k,v)=>v===Infinity?"Infinity":v,2);
-$("cj").onclick=async()=>{try{await navigator.clipboard.writeText(jsonOut());$("msg").textContent="JSON copied."}catch{$("msg").textContent="Copy failed; use Download."}};
-$("dj").onclick=()=>dl("stats_report.json",jsonOut(),"application/json");
-$("dh").onclick=()=>dl("stats_report.html",`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Statistics report</title><style>body{font-family:system-ui,sans-serif;max-width:640px;margin:0 auto;padding:16px;line-height:1.6}svg{max-width:100%;height:auto}</style><\/head><body><h1>Statistics: ${esc(LAST.file)}</h1><p>${LAST.rows} rows, ${LAST.columns.length} columns.</p><p style="color:#777">stats_report version ${VERSION}</p>${chartsHtml(LAST,LASTROWS)}${LAST.model&&!LAST.model.error?"":""}<h2>Interpretation (rule-based, offline)</h2><ul>${LAST.interpretation.map(l=>`<li>${esc(l)}</li>`).join("")}</ul><\/body><\/html>`,"text/html");
-</script>
-    <script>
-        // PWA Service Worker Registration
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/stats-report/sw.js', { scope: '/stats-report/' })
-                    .then(registration => {
-                        console.log('[PWA] Service Worker registered:', registration.scope);
-                    })
-                    .catch(error => {
-                        console.error('[PWA] Service Worker registration failed:', error);
-                    });
-            });
-        }
-
-        // PWA Install Prompt
-        let deferredPrompt;
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            console.log('[PWA] App can be installed');
-        });
-
-        // Call this function from a custom install button in your UI
-        async function installPWA() {
-            if (!deferredPrompt) return;
-            deferredPrompt.prompt();
-            const { outcome } = await deferredPrompt.userChoice;
-            console.log('[PWA] Install prompt outcome:', outcome);
-            deferredPrompt = null;
-        }
-
-        window.addEventListener('appinstalled', () => {
-            console.log('[PWA] App installed successfully');
-            deferredPrompt = null;
-        });
-    </script>
-</body></html>
+</body>
+</html>
