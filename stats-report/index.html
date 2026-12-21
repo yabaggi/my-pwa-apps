@@ -54,6 +54,9 @@ font-family:ui-monospace,Menlo,monospace;font-size:14.5px;overflow-wrap:anywhere
 .center{text-align:center}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:20px 0 4px}
 </style>
+    <link rel="manifest" href="/my-pwa-apps/stats-report/manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="/my-pwa-apps/stats-report/icons/icon-192x192.png">
 </head>
 <body>
 <div class="wrap">
@@ -125,5 +128,42 @@ this device. No upload, no account, no tracking — it works in aeroplane mode.<
 port of stats_report.py — same numbers, same rules.<br>
 Significance: *** p&lt;0.001, ** p&lt;0.01, * p&lt;0.05, ns = not significant.</footer>
 </div>
+
+    <script>
+        // PWA Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/my-pwa-apps/stats-report/sw.js', { scope: '/my-pwa-apps/stats-report/' })
+                    .then(registration => {
+                        console.log('[PWA] Service Worker registered:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.error('[PWA] Service Worker registration failed:', error);
+                    });
+            });
+        }
+
+        // PWA Install Prompt
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            console.log('[PWA] App can be installed');
+        });
+
+        // Call this function from a custom install button in your UI
+        async function installPWA() {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            console.log('[PWA] Install prompt outcome:', outcome);
+            deferredPrompt = null;
+        }
+
+        window.addEventListener('appinstalled', () => {
+            console.log('[PWA] App installed successfully');
+            deferredPrompt = null;
+        });
+    </script>
 </body>
 </html>

@@ -1,0 +1,42 @@
+{
+  "id": "stats-report-id",
+  "name": "Stats Report — statistics for any CSV, on your phone",
+  "short_name": "Stats Report",
+  "description": "Automatic statistics for any CSV, fully offline on your phone: per-column stats, correlations with p-values, ANOVA, chi-square, multiple regression, charts and plain-English interpretation. Your data never leaves your device.",
+  "start_url": "/my-pwa-apps/stats-report/",
+  "scope": "/my-pwa-apps/stats-report/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#0e7a5f",
+  "background_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/my-pwa-apps/stats-report/icons/icon-72x72.png",
+      "sizes": "72x72",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/my-pwa-apps/stats-report/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/my-pwa-apps/stats-report/icons/icon-384x384.png",
+      "sizes": "384x384",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/my-pwa-apps/stats-report/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": [
+    "utilities",
+    "productivity"
+  ]
+}
