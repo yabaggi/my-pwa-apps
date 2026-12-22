@@ -43,6 +43,13 @@ th:first-child,td:first-child{text-align:left}
 .kv span{color:var(--muted);font-size:12.5px}
 .pill{display:inline-block;background:var(--soft);color:var(--brand);border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700}
 .formula{font-weight:800;overflow-wrap:anywhere}
+.predgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.predgrid label{display:block;font-weight:700;overflow-wrap:anywhere}
+.predgrid input{width:100%;font-size:17px;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);margin-top:4px}
+.predgrid .meta{display:block;color:var(--muted);font-size:12.5px;font-weight:600;margin-top:3px}
+.predresult{background:var(--soft);border-radius:12px;padding:12px;margin:10px 0}
+.predresult .big{font-size:24px;font-weight:800;overflow-wrap:anywhere}
+.warn{color:var(--red);font-weight:700}
 ul.interp{padding-left:20px;margin:6px 0}
 ul.interp li{margin:7px 0}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:18px 0}
@@ -60,6 +67,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--brand);flex:0 0 a
 .previewwrap .excluded{opacity:.32}
 .previewwrap th label{display:flex;align-items:center;gap:6px;cursor:pointer}
 </style>
+    <link rel="manifest" href="/my-pwa-apps/stats-report/manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="/my-pwa-apps/stats-report/icons/icon-192x192.png">
 </head>
 <body>
 <div class="wrap">
@@ -139,7 +149,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--brand);flex:0 0 a
 </div>
 <script>
 "use strict";
-const VERSION = "2026-12-21.5";
+const VERSION = "2026-12-22.2";
 document.getElementById("ver").textContent = VERSION;
 
 /* ===== core helpers (ported from stats_report.py) ===== */
@@ -320,7 +330,9 @@ function multipleRegression(X, y, names, computeVif=true){
   const coefficients = {}; names.forEach((name,i)=>coefficients[name]=beta[i+1]);
   return {intercept:beta[0], coefficients, coefficient_tests:coefDetail,
     overall_F:fStat, overall_p_value:pFromF(fStat, k-1, dfRes),
-    r_squared:r2, adjusted_r_squared:adj, vif};
+    r_squared:r2, adjusted_r_squared:adj, vif,
+    residual_std_error:(mse!==null&&mse>=0)?Math.sqrt(mse):null,
+    df_residual:dfRes};
 }
 function chiSquare(rows, aName, bName){
   const pairs = rows.filter(r=>!isMissing(r[aName]) && !isMissing(r[bName]))
@@ -783,6 +795,81 @@ function analyse(columns, rows, targetChoice){
 function kv(items){
   return `<div class="kv">`+items.map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")+`</div>`;
 }
+
+/* ===== test a prediction with the regression formula ===== */
+function predictFromModel(model, values){
+  // values: {predictorName: number}. Returns null if any is missing.
+  let y=model.intercept;
+  for (const name of model.predictors){
+    const v=values[name];
+    if (v===null||v===undefined||!Number.isFinite(v)) return null;
+    y+=model.coefficients[name]*v;
+  }
+  return y;
+}
+function predictionHTML(report, values){
+  const m=report.model;
+  const missing=m.predictors.filter(n=>values[n]===null||values[n]===undefined||!Number.isFinite(values[n]));
+  if (missing.length)
+    return `<p class="err">Enter a number for: ${missing.map(esc).join(", ")}.</p>`;
+  const y=predictFromModel(m, values);
+  const subst=`${esc(m.target)} = ${fmtG(m.intercept)} `
+    +m.predictors.map(n=>`${m.coefficients[n]>=0?"+":"-"} ${fmtG(Math.abs(m.coefficients[n]))} x ${fmtG(values[n])}`).join(" ");
+  let h=`<p class="small" style="margin:0">Predicted ${esc(m.target)}</p>`
+    +`<p class="big" style="margin:2px 0">${fmtG(y)}</p>`
+    +`<p class="formula" style="margin:4px 0">${subst} = ${fmtG(y)}</p>`;
+  if (m.residual_std_error!==null&&m.residual_std_error!==undefined&&m.residual_std_error>0){
+    const half=1.96*m.residual_std_error;
+    h+=`<p class="small" style="margin:4px 0">Rough range for one new case: about <b>${fmtG(y-half)} to ${fmtG(y+half)}</b> `
+      +`(prediction ± 1.96 x residual standard error ${fmtG(m.residual_std_error)}). `
+      +`It is approximate: it ignores how far your values are from the data centre.</p>`;
+  }
+  const outside=m.predictors.filter(n=>{
+    const e=report.per_column[n];
+    return e&&(values[n]<e.min||values[n]>e.max);
+  });
+  if (outside.length)
+    h+=`<p class="warn">Outside the data range: ${outside.map(n=>{
+      const e=report.per_column[n];
+      return `${esc(n)} = ${fmtG(values[n])} (data: ${fmtG(e.min)} to ${fmtG(e.max)})`;
+    }).join("; ")}. The formula is extrapolating there, so treat this prediction with extra caution.</p>`;
+  if (m.r_squared!==null&&m.r_squared!==undefined)
+    h+=`<p class="small" style="margin:4px 0">Model R² = ${m.r_squared.toFixed(3)} on n = ${m.n}: `
+      +`the formula explained about ${(m.r_squared*100).toFixed(0)}% of the variation in ${esc(m.target)} in this data. `
+      +`A prediction is an estimate from the formula, not a guarantee.</p>`;
+  return h;
+}
+function predictionCardHTML(report){
+  let h=`<section class="card" id="predictCard"><h2>Test a prediction</h2>`;
+  const m=report.model;
+  if (!m||m.error){
+    h+=`<p class="small">No regression formula yet, so there is nothing to test. `
+      +`Tick at least two numeric columns in step 2 (one to predict, at least one predictor) `
+      +`with enough complete rows, and the formula and this tester will appear.</p></section>`;
+    return h;
+  }
+  const saved=(typeof current!=="undefined"&&current&&current.predictInputs)||{};
+  const values={};
+  h+=`<p class="small">Type values for the predictors and the formula above predicts `
+    +`<b>${esc(m.target)}</b> as you type. Boxes start at each predictor's median.</p>`
+    +`<div class="predgrid">`
+    +m.predictors.map((n,i)=>{
+      const e=report.per_column[n]||{};
+      const start=(saved[n]!==undefined&&saved[n]!=="")?saved[n]
+        :(e.median!==undefined?fmtG(e.median):"");
+      values[n]=parseNumber(start);
+      return `<div><label for="pred-${i}">${esc(n)}</label>`
+        +`<input id="pred-${i}" data-predictor="${esc(n)}" type="number" inputmode="decimal" step="any" value="${esc(start)}">`
+        +`<span class="meta">data: ${fmtG(e.min)} to ${fmtG(e.max)} · median ${fmtG(e.median)}</span></div>`;
+    }).join("")
+    +`</div><div class="row">`
+    +`<button class="btn" id="predictBtn" type="button">Predict ${esc(m.target)}</button>`
+    +`<button class="btn ghost" id="predictMedianBtn" type="button">Use medians</button>`
+    +`<button class="btn ghost" id="predictClearBtn" type="button">Clear</button></div>`
+    +`<div class="predresult" id="predictResult" aria-live="polite">${predictionHTML(report, values)}</div>`
+    +`</section>`;
+  return h;
+}
 function renderReport(report, rows, name, totalColumns){
   const {columns, types}=report;
   const numericCols=columns.filter(c=>types[c]==="numeric");
@@ -921,6 +1008,7 @@ function renderReport(report, rows, name, totalColumns){
     h+=`</section>`;
   }
 
+  h+=predictionCardHTML(report);
   h+=`<section class="card"><h2>Interpretation (rule-based, offline)</h2><ul class="interp">`
     +report.interpretation.map(l=>`<li>${esc(l)}</li>`).join("")
     +`</ul></section>`;
@@ -1027,6 +1115,7 @@ function saveState(){
     sessionStorage.setItem("statsAppState",JSON.stringify({
       name:current.name, text:current.text,
       selected:[...current.selected], target:$("target").value,
+      predictInputs:current.predictInputs||{},
       previewRows:$("previewRows").value}));
   }catch(e){ /* too large for storage: reload will start from sample */ }
 }
@@ -1037,7 +1126,8 @@ function run(name, text, restore){
     const selected=(restore&&Array.isArray(restore.selected))
       ? new Set(columns.filter(c=>restore.selected.includes(c)))
       : new Set(columns);
-    current={columns, rows, name, text, report:null, types, selected};
+    current={columns, rows, name, text, report:null, types, selected,
+      predictInputs:(restore&&restore.predictInputs)||{}};
     $("dataSummary").textContent=`${name}: ${rows.length} rows, ${columns.length} columns.`
       +(restore?" Restored after reload, with your column choices kept."
                :" All columns are selected to start.");
@@ -1087,7 +1177,16 @@ function buildReportHTML(){
     +"<title>Statistics: "+esc(current.name)+"</title><style>"+css+"</style></head>"
     +"<body><div class='wrap'><header><h1>Stats <span class='accent'>Report</span></h1>"
     +"<p class='ver'>Version "+VERSION+" · generated offline</p></header>"
-    +$("results").innerHTML+"</div></body></html>";
+    +exportResultsHTML()+"</div></body></html>";
+}
+function exportResultsHTML(){
+  // The downloaded report has no JavaScript, so keep the prediction
+  // result as plain text and remove the live input boxes/buttons.
+  try{
+    const clone=$("results").cloneNode(true);
+    clone.querySelectorAll(".predgrid,.predgrid + .row").forEach(el=>el.remove());
+    return clone.innerHTML;
+  }catch(e){ return $("results").innerHTML; }
 }
 function prepareDownload(){
   // Prepare a real link the user taps directly, and refresh it on
@@ -1136,6 +1235,44 @@ $("pasteBtn").addEventListener("click",()=>{
   run("pasted data", t);
 });
 $("target").addEventListener("change",rerun);
+function readPredictInputs(){
+  const values={};
+  document.querySelectorAll("#predictCard input[data-predictor]").forEach(inp=>{
+    const name=inp.dataset.predictor;
+    if (current) current.predictInputs[name]=inp.value;
+    values[name]=inp.value.trim()===""?null:parseNumber(inp.value);
+  });
+  return values;
+}
+function updatePrediction(refreshDownload){
+  if (!current||!current.report||!current.report.model||current.report.model.error) return;
+  const box=$("predictResult");
+  if (!box) return;
+  box.innerHTML=predictionHTML(current.report, readPredictInputs());
+  saveState();
+  if (refreshDownload) prepareDownload();
+}
+$("results").addEventListener("input",e=>{
+  if (e.target.closest&&e.target.closest("#predictCard input[data-predictor]"))
+    updatePrediction(false);
+});
+$("results").addEventListener("change",e=>{
+  if (e.target.closest&&e.target.closest("#predictCard input[data-predictor]"))
+    updatePrediction(true);
+});
+$("results").addEventListener("click",e=>{
+  const btn=e.target.closest?e.target.closest("button"):null;
+  if (!btn||!current||!current.report) return;
+  if (btn.id==="predictBtn") updatePrediction(true);
+  else if (btn.id==="predictMedianBtn"){
+    current.predictInputs={};
+    rerun();
+  } else if (btn.id==="predictClearBtn"){
+    document.querySelectorAll("#predictCard input[data-predictor]")
+      .forEach(inp=>{ inp.value=""; });
+    updatePrediction(true);
+  }
+});
 function columnToggle(e){
   const box=e.target.closest("input[type=checkbox][data-col-index]");
   if (!box||!current) return;
@@ -1213,5 +1350,21 @@ $("shareBtn").addEventListener("click",async()=>{
   else run(SAMPLES.women[0], sampleWomen());
 })();
 </script>
+    <script>
+        // PWA Service Worker Registration (same as index.html, so the
+        // app also installs/works offline when opened directly)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/my-pwa-apps/stats-report/sw.js', { scope: '/my-pwa-apps/stats-report/' })
+                    .then(registration => {
+                        console.log('[PWA] Service Worker registered:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.error('[PWA] Service Worker registration failed:', error);
+                    });
+            });
+        }
+    </script>
 </body>
+
 </html>

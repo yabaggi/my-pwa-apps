@@ -6,7 +6,7 @@
 
 'use strict';
 
-const CACHE_NAME = 'stats-report-v2';
+const CACHE_NAME = 'stats-report-v3';
 const OFFLINE_URL = '/my-pwa-apps/stats-report/offline.html';
 const urlsToCache = [
   "/my-pwa-apps/stats-report/favicon.ico",
@@ -51,7 +51,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
     console.log('[Service Worker] Activating for Stats Report — statistics for any CSV, on your phone...');
     // Extract app prefix from cache name (e.g. 'logo' from 'logo-v3')
-    const cachePrefix = CACHE_NAME.replace(/-vd+$/, '');
+    const cachePrefix = CACHE_NAME.replace(/-v\d+$/, '');
     event.waitUntil(
         caches.keys().then(cacheNames => {
             return Promise.all(

@@ -1,7 +1,7 @@
 # Stats Report — mobile app
 
 A mobile-friendly, single-file web app version of `stats_report.py`
-(version **2026-12-21.5**). Vanilla HTML/CSS/JS, no libraries, no build step.
+(version **2026-12-22.2**). Vanilla HTML/CSS/JS, no libraries, no build step.
 It works fully offline: your data never leaves the device.
 
 ## Use it
@@ -30,6 +30,17 @@ It works fully offline: your data never leaves the device.
 - **Regression target:** pick which numeric column to predict;
   changing it re-runs everything. Default is the last numeric column,
   same as the Python script.
+- **Test a prediction** (new in 2026-12-22.1): when a regression
+  formula exists, a card under the multiple-regression section lets
+  you type values for each predictor (boxes start at the medians) and
+  see the predicted target update as you type, with the substitution
+  written out, a rough range (prediction ± 1.96 x residual standard
+  error), and a warning when a value is outside the data range
+  (extrapolation). *Use medians* resets the boxes, *Clear* empties
+  them. If there is no formula (fewer than two ticked numeric columns,
+  or too few complete rows), the card says so instead. Your typed
+  values are kept across the download reload, and the downloaded
+  report keeps the prediction result as plain text.
 - **Copy interpretation** copies the plain-English findings as text.
 - **Share / save report** (when the phone supports sharing files) saves
   the full report through the Android share sheet and works every time.
@@ -77,6 +88,20 @@ script. Verified against R: t = 2.0, df = 10 → p = 0.0734;
 F = 4.0 (2, 20) → p = 0.0346; chi-square 5.991, df = 2 → p = 0.0500.
 On `women`: r = 0.995, `weight = 3.45 x height - 87.52`, R² = 0.991 —
 identical to the Python output.
+
+## PWA / GitHub Pages (live)
+
+Live at https://yabaggi.github.io/my-pwa-apps/stats-report/ since
+2026-12-22, converted with the user's own PWA converter. The manifest
+link, service-worker registration, manifest `start_url`/`scope`/icons
+and the `sw.js` cache list all use the full
+`/my-pwa-apps/stats-report/` path, and `app.html` is in the cache list.
+Version 2026-12-22.2 merges the prediction tester into those PWA
+files (kept as the latest version here) and adds the manifest link +
+service-worker registration to `app.html` too, so it installs/works
+offline when opened directly. `sw.js` is cache-first, so **bump
+`CACHE_NAME` on every release** (v3 in 2026-12-22.2) or installed
+copies keep serving the old `app.html`. `manifest.json` is unchanged.
 
 ## Add it to GitHub Pages (`my-pwa-apps`)
 
