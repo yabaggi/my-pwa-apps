@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="مهنتي والمساعد الذكي">
 <meta property="og:title" content="مهنتي والمساعد الذكي — كيف يساعد الذكاء الاصطناعي في وظيفتك؟">
 <meta property="og:description" content="استكشف كيف يساعد الذكاء الاصطناعي في ١٢٢٤ وظيفة عربية: تحليل أثر، ٣٦٧٢ برومبت جاهز، و٢١١ أداة مقترحة.">
-<meta property="og:image" content="https://yabaggi.github.io/my-pwa-apps/myjobandai/og-image.png">
+<meta property="og:image" content="https://yabaggi.github.io/my-pwa-apps/my-pwa-apps/myjobandai/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -71,9 +71,9 @@
   footer{border-top:1px solid var(--line);padding:20px 0 34px;text-align:center;
     color:var(--muted);font-size:14px}
 </style>
-    <link rel="manifest" href="/myjobandai/manifest.json">
+    <link rel="manifest" href="/my-pwa-apps/myjobandai/manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <link rel="apple-touch-icon" href="/myjobandai/icons/icon-192x192.png">
+    <link rel="apple-touch-icon" href="/my-pwa-apps/myjobandai/icons/icon-192x192.png">
 </head>
 <body>
 <div class="wrap">
@@ -170,7 +170,7 @@
         // PWA Service Worker Registration
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/myjobandai/sw.js', { scope: '/myjobandai/' })
+                navigator.serviceWorker.register('/my-pwa-apps/myjobandai/sw.js', { scope: '/my-pwa-apps/myjobandai/' })
                     .then(registration => {
                         console.log('[PWA] Service Worker registered:', registration.scope);
                     })

@@ -7,23 +7,23 @@
 'use strict';
 
 const CACHE_NAME = 'myjobandai-v1';
-const OFFLINE_URL = '/myjobandai/offline.html';
+const OFFLINE_URL = '/my-pwa-apps/myjobandai/offline.html';
 const urlsToCache = [
-  "/myjobandai/favicon.ico",
-  "/myjobandai/",
-  "/myjobandai/index.html",
-  "/myjobandai/manifest.json",
-  "/myjobandai/offline.html",
-  "/myjobandai/icons/icon-72x72.png",
-  "/myjobandai/icons/icon-192x192.png",
-  "/myjobandai/icons/icon-384x384.png",
-  "/myjobandai/icons/icon-512x512.png",
-  "/myjobandai/README.md",
-  "/myjobandai/app.html",
-  "/myjobandai/build_data_js.py",
-  "/myjobandai/data.js",
-  "/myjobandai/make_og_image.py",
-  "/myjobandai/og-image.png"
+  "/my-pwa-apps/myjobandai/favicon.ico",
+  "/my-pwa-apps/myjobandai/",
+  "/my-pwa-apps/myjobandai/index.html",
+  "/my-pwa-apps/myjobandai/manifest.json",
+  "/my-pwa-apps/myjobandai/offline.html",
+  "/my-pwa-apps/myjobandai/icons/icon-72x72.png",
+  "/my-pwa-apps/myjobandai/icons/icon-192x192.png",
+  "/my-pwa-apps/myjobandai/icons/icon-384x384.png",
+  "/my-pwa-apps/myjobandai/icons/icon-512x512.png",
+  "/my-pwa-apps/myjobandai/README.md",
+  "/my-pwa-apps/myjobandai/app.html",
+  "/my-pwa-apps/myjobandai/build_data_js.py",
+  "/my-pwa-apps/myjobandai/data.js",
+  "/my-pwa-apps/myjobandai/make_og_image.py",
+  "/my-pwa-apps/myjobandai/og-image.png"
 ];
 
 self.addEventListener('install', event => {
@@ -116,4 +116,4 @@ function isNavigationRequest(request) {
 }
 
 console.log('[Service Worker] Loaded successfully for مهنتي والمساعد الذكي — كيف يساعد الذكاء الاصطناعي في وظيفتك؟');
-console.log('[Service Worker] Scope: /myjobandai/');
+console.log('[Service Worker] Scope: /my-pwa-apps/myjobandai/');
