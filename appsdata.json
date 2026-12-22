@@ -25,6 +25,19 @@
     "description-ar": "Dataset search",
     "badges": []
   },
+    {
+    "href": "postermaker/",
+    "category": "Others",
+    "category-ar": "",
+    "keywords": "Nn",
+    "keywords-ar": "",
+    "icon": "📦",
+    "name": "Poster maker",
+    "name-ar": "Poster maker",
+    "description": "Poster maker",
+    "description-ar": "Poster maker",
+    "badges": []
+  },
 
     {
     "href": "merge/",
