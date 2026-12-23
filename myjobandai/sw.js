@@ -6,7 +6,7 @@
 
 'use strict';
 
-const CACHE_NAME = 'myjobandai-v1';
+const CACHE_NAME = 'myjobandai-v2';
 const OFFLINE_URL = '/my-pwa-apps/myjobandai/offline.html';
 const urlsToCache = [
   "/my-pwa-apps/myjobandai/favicon.ico",
@@ -55,7 +55,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
     console.log('[Service Worker] Activating for مهنتي والمساعد الذكي — كيف يساعد الذكاء الاصطناعي في وظيفتك؟...');
     // Extract app prefix from cache name (e.g. 'logo' from 'logo-v3')
-    const cachePrefix = CACHE_NAME.replace(/-vd+$/, '');
+    const cachePrefix = CACHE_NAME.replace(/-v\d+$/, '');
     event.waitUntil(
         caches.keys().then(cacheNames => {
             return Promise.all(

@@ -85,6 +85,8 @@
   .tool b{white-space:nowrap}
   .tool span{color:var(--muted);font-size:14px;text-align:left}
 </style>
+<link rel="manifest" href="/my-pwa-apps/myjobandai/manifest.json">
+<link rel="apple-touch-icon" href="/my-pwa-apps/myjobandai/icons/icon-192x192.png">
 </head>
 <body>
 <header>
@@ -319,6 +321,11 @@
 
   apply();
 })();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/my-pwa-apps/myjobandai/sw.js", { scope: "/my-pwa-apps/myjobandai/" });
+}
 </script>
 </body>
 </html>
