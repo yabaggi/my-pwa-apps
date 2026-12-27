@@ -1,7 +1,7 @@
 # Stats Report — mobile app
 
 A mobile-friendly, single-file web app version of `stats_report.py`
-(version **2026-12-22.2**). Vanilla HTML/CSS/JS, no libraries, no build step.
+(version **2026-12-27.1**). Vanilla HTML/CSS/JS, no libraries, no build step.
 It works fully offline: your data never leaves the device.
 
 ## Use it
@@ -14,7 +14,9 @@ It works fully offline: your data never leaves the device.
   - *Choose CSV file* (file picker)
   - drag & drop a CSV onto the dashed box (desktop)
   - paste CSV text and tap *Analyse pasted data*
-- **Built-in samples:** `women` (the exact R dataset, 15 rows),
+- **Built-in samples:** `women` (exact R dataset, 15 rows),
+  `cars` (exact R dataset, 50 rows), `pressure` (exact R dataset,
+  19 rows),
   a deterministic synthetic sales set (60 rows: date, city, temperature,
   humidity, sales), and a small synthetic iris-like set (3 species × 12).
 - **View data & choose columns** (new in 2026-12-21.1): after loading,
@@ -100,7 +102,7 @@ Version 2026-12-22.2 merges the prediction tester into those PWA
 files (kept as the latest version here) and adds the manifest link +
 service-worker registration to `app.html` too, so it installs/works
 offline when opened directly. `sw.js` is cache-first, so **bump
-`CACHE_NAME` on every release** (v3 in 2026-12-22.2) or installed
+`CACHE_NAME` on every release** (v4 in 2026-12-27.1) or installed
 copies keep serving the old `app.html`. `manifest.json` is unchanged.
 
 ## Add it to GitHub Pages (`my-pwa-apps`)

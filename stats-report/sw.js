@@ -6,7 +6,7 @@
 
 'use strict';
 
-const CACHE_NAME = 'stats-report-v3';
+const CACHE_NAME = 'stats-report-v4';
 const OFFLINE_URL = '/my-pwa-apps/stats-report/offline.html';
 const urlsToCache = [
   "/my-pwa-apps/stats-report/favicon.ico",

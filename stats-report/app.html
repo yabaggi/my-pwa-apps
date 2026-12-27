@@ -90,6 +90,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--brand);flex:0 0 a
 <p class="small">Try a built-in sample:</p>
 <div class="row">
 <button class="btn ghost" data-sample="women" type="button">women (R)</button>
+<button class="btn ghost" data-sample="cars" type="button">cars (R)</button>
+<button class="btn ghost" data-sample="pressure" type="button">pressure (R)</button>
 <button class="btn ghost" data-sample="sales" type="button">sales sample</button>
 <button class="btn ghost" data-sample="iris" type="button">iris-like mini</button>
 </div>
@@ -149,7 +151,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--brand);flex:0 0 a
 </div>
 <script>
 "use strict";
-const VERSION = "2026-12-22.2";
+const VERSION = "2026-12-27.1";
 document.getElementById("ver").textContent = VERSION;
 
 /* ===== core helpers (ported from stats_report.py) ===== */
@@ -1019,6 +1021,19 @@ function renderReport(report, rows, name, totalColumns){
 function sampleWomen(){
   return "height,weight\n58,115\n59,117\n60,120\n61,123\n62,126\n63,129\n64,132\n65,135\n66,139\n67,142\n68,146\n69,150\n70,154\n71,159\n72,164\n";
 }
+function sampleCars(){
+  // Exact R cars dataset: speed (mph), stopping distance (ft), 50 rows.
+  const speed=[4,4,7,7,8,9,10,10,10,11,11,12,12,12,12,13,13,13,13,14,14,14,14,15,15,15,16,16,17,17,17,18,18,18,18,19,19,19,20,20,20,20,20,22,23,24,24,24,24,25];
+  const dist=[2,10,4,22,16,10,18,26,34,17,28,14,20,24,28,26,34,34,46,26,36,60,80,20,26,54,32,40,32,40,50,42,56,76,84,36,46,68,32,48,52,56,64,66,54,70,92,93,120,85];
+  return "speed,dist\n"+speed.map((v,i)=>v+","+dist[i]).join("\n")+"\n";
+}
+function samplePressure(){
+  // Exact R pressure dataset: temperature (deg C), mercury vapour
+  // pressure (mm), 19 rows.
+  const temperature=[0,20,40,60,80,100,120,140,160,180,200,220,240,260,280,300,320,340,360];
+  const pressure=[0.0002,0.0012,0.006,0.03,0.09,0.27,0.75,1.85,4.2,8.8,17.3,32.1,57,96,157,247,376,558,806];
+  return "temperature,pressure\n"+temperature.map((v,i)=>v+","+pressure[i]).join("\n")+"\n";
+}
 function sampleSales(){
   // deterministic pseudo-random (seeded LCG), same shape as the Python sample
   let seed=7;
@@ -1044,6 +1059,8 @@ function sampleIris(){
   return out;
 }
 const SAMPLES={women:["women.csv (R dataset)",sampleWomen],
+  cars:["cars.csv (R dataset)",sampleCars],
+  pressure:["pressure.csv (R dataset)",samplePressure],
   sales:["sales sample (synthetic)",sampleSales],
   iris:["iris-like mini (synthetic)",sampleIris]};
 
