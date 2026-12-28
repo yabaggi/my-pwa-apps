@@ -1,7 +1,7 @@
 // Caches the app shell, words.json, quran.json and the online Quran text.
 // Audio, tafsir and the local server's endpoints are never cached.
-const CACHE = 'ayah-finder-v10';
-const SHELL = ['./', 'index.html', 'manifest.json', 'icon.svg', 'words.json'];
+const CACHE = 'ayah-finder-v11';
+const SHELL = ['./', 'index.html', 'app.html', 'read.html', 'manifest.json', 'icon.svg', 'words.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))));
