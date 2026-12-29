@@ -29,6 +29,12 @@ button.secondary{background:#eee7dc;color:#30291f}
 canvas{display:block;max-width:100%;height:auto;margin:auto;border-radius:5px}
 small,.hint{color:#6c655b;font-size:.8rem}
 #status{margin-top:8px;font-size:.85rem;color:#64533b}
+
+.tabbar{display:flex;gap:8px;max-width:760px;margin:12px auto 0;padding:0 14px}
+.tabbar button{flex:1;background:#eee7dc;color:#30291f}
+.tabbar button.active{background:var(--gold);color:white}
+.tabpage{display:none}
+.tabpage.active{display:grid;gap:14px}
 @media(min-width:650px){main{grid-template-columns:330px 1fr;align-items:start}.preview-panel{position:sticky;top:12px}}
 </style>
     <link rel="manifest" href="/my-pwa-apps/postermaker/manifest.json">
@@ -59,10 +65,10 @@ small,.hint{color:#6c655b;font-size:.8rem}
 <label for="background">Background image</label>
 <input id="background" type="file" accept="image/*">
 <div class="grid">
-<div class="control"><label for="left">Writing area left (%)</label><input id="left" type="range" min="0" max="35" value="5"></div>
-<div class="control"><label for="right">Writing area right (%)</label><input id="right" type="range" min="0" max="35" value="5"></div>
-<div class="control"><label for="top">Writing area top (%)</label><input id="top" type="range" min="0" max="35" value="14"></div>
-<div class="control"><label for="bottom">Writing area bottom (%)</label><input id="bottom" type="range" min="0" max="35" value="14"></div>
+<div class="control"><label for="left">Writing area left (%)</label><input id="left" type="range" min="0" max="90" value="5"></div>
+<div class="control"><label for="right">Writing area right (%)</label><input id="right" type="range" min="0" max="90" value="5"></div>
+<div class="control"><label for="top">Writing area top (%)</label><input id="top" type="range" min="0" max="90" value="14"></div>
+<div class="control"><label for="bottom">Writing area bottom (%)</label><input id="bottom" type="range" min="0" max="90" value="14"></div>
 </div>
 <div class="actions">
 <button id="save">Save PNG</button>
@@ -221,5 +227,46 @@ $("reset").addEventListener("click",()=>{applyDefaultSettings();render()});
             deferredPrompt = null;
         });
     </script>
+
+<script>
+// Tabs patch v2026-12-29.2: Text & image | Preview & position
+(function(){
+  const main=document.querySelector("main");
+  const bar=document.createElement("div");bar.className="tabbar";bar.id="tabBar";
+  bar.innerHTML='<button id="tabBtn1" class="active">Text &amp; image</button>'+
+                '<button id="tabBtn2">Preview &amp; position</button>';
+  main.parentNode.insertBefore(bar,main);
+  const page1=document.createElement("div");page1.className="tabpage active";page1.id="tabPage1";
+  const page2=document.createElement("div");page2.className="tabpage";page2.id="tabPage2";
+  const panel=document.querySelector("main .panel:not(.preview-panel)");
+  const preview=document.querySelector(".preview-panel");
+  main.appendChild(page1);main.appendChild(page2);
+  page1.appendChild(panel);page2.appendChild(preview);
+  // Move visual controls into the preview tab, below the canvas:
+  // font size/colour/bold grid, writing-area grid, actions, status.
+  const grids=panel.querySelectorAll(".grid");
+  const posGrid=grids[grids.length-1];
+  const fontGrid=grids[0];
+  const actions=panel.querySelector(".actions");
+  const statusEl=document.getElementById("status");
+  const extra=document.createElement("section");extra.className="panel";
+  const h=document.createElement("label");h.textContent="Adjust while watching the preview";
+  extra.appendChild(h);
+  if(fontGrid)extra.appendChild(fontGrid);
+  if(posGrid)extra.appendChild(posGrid);
+  if(actions)extra.appendChild(actions);
+  if(statusEl)extra.appendChild(statusEl);
+  page2.appendChild(extra);
+  function show(n){
+    page1.classList.toggle("active",n===1);
+    page2.classList.toggle("active",n===2);
+    document.getElementById("tabBtn1").classList.toggle("active",n===1);
+    document.getElementById("tabBtn2").classList.toggle("active",n===2);
+    if(n===2&&typeof render==="function")render();
+  }
+  document.getElementById("tabBtn1").addEventListener("click",()=>show(1));
+  document.getElementById("tabBtn2").addEventListener("click",()=>show(2));
+})();
+</script>
 </body>
 </html>
